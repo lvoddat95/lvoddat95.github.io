@@ -162,7 +162,9 @@
         const API_BINANCE_OPEN_INTEREST_URL = 'https://fapi.binance.com/fapi/v1/openInterest';
         const API_BINANCE_TICKER_PRICE_URL = 'https://fapi.binance.com/fapi/v1/ticker/price'; // Added Binance price API
         const IMAGE_BASE_URL = 'https://s2.flink1.com/cdn-cgi/image/width=40,quality=75/logo/1/';
-        const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=';
+        const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent';
+        // Key do người dùng tự nhập, chỉ lưu trong trình duyệt. KHÔNG ghi key vào file này: repo công khai nên key sẽ bị lộ và bị Google khóa.
+        const GEMINI_KEY_STORAGE = 'geminiApiKey';
 
         const CACHE_KEY = 'cryptoApiCache';
         const MAX_RESULTS = 100;
@@ -260,6 +262,55 @@
         }
 
         // --- Gemini API ---
+        async function callGemini(apiKey, prompt, useSearch) {
+            const body = { contents: [{ parts: [{ text: prompt }] }] };
+            if (useSearch) body.tools = [{ "google_search": {} }];
+
+            const response = await fetch(GEMINI_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+                body: JSON.stringify(body)
+            });
+            const result = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                const error = new Error(result.error?.message || `HTTP ${response.status}`);
+                error.status = response.status;
+                error.invalidKey = response.status === 401 || !!result.error?.details?.some(d => d.reason === 'API_KEY_INVALID');
+                throw error;
+            }
+
+            // Câu trả lời có thể bị chia thành nhiều phần
+            const text = (result.candidates?.[0]?.content?.parts || [])
+                .filter(part => part.text && !part.thought)
+                .map(part => part.text)
+                .join('');
+            if (!text) throw new Error('Gemini không trả về nội dung.');
+            return text;
+        }
+
+        function showGeminiKeyForm(container, message, onSaved) {
+            container.html(`
+                <form class="p-2">
+                    <div class="gemini-key-message mb-2"></div>
+                    <label for="geminiKeyInput" class="form-label small">Gemini API key</label>
+                    <div class="input-group">
+                        <input type="password" id="geminiKeyInput" class="form-control" autocomplete="off" required>
+                        <button type="submit" class="btn btn-primary">Lưu và phân tích</button>
+                    </div>
+                    <div class="form-text">Lấy key tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Key chỉ lưu trong trình duyệt này và chỉ gửi tới Google.</div>
+                </form>
+            `);
+            container.find('.gemini-key-message').text(message);
+            container.find('form').on('submit', function(e) {
+                e.preventDefault();
+                const key = $('#geminiKeyInput').val().trim();
+                if (!key) return;
+                localStorage.setItem(GEMINI_KEY_STORAGE, key);
+                onSaved();
+            });
+        }
+
         async function getGeminiAnalysis(displayName, binanceSymbol, container) {
             const button = $('#geminiAnalyzeBtn');
             button.prop('disabled', true);
@@ -267,6 +318,14 @@
 
             if (!binanceSymbol) {
                 container.html(`<div class="p-3 text-center text-danger">Không tìm thấy cặp giao dịch trên Binance để phân tích.</div>`);
+                return;
+            }
+
+            const retry = () => getGeminiAnalysis(displayName, binanceSymbol, container);
+            const apiKey = localStorage.getItem(GEMINI_KEY_STORAGE);
+            if (!apiKey) {
+                showGeminiKeyForm(container, 'Nhập Gemini API key để dùng tính năng phân tích.', retry);
+                button.prop('disabled', false);
                 return;
             }
 
@@ -293,16 +352,18 @@
                  dataContext += " (Không thể lấy một vài dữ liệu phụ từ Binance)\n";
             }
 
-            const userQuery = `Là một chuyên gia phân tích thị trường tài chính, hãy phân tích toàn diện về đồng coin '${displayName}' (${binanceSymbol}) để đưa ra lời khuyên giao dịch ngắn hạn.
+            const buildQuery = (useSearch) => {
+                const source = useSearch ? 'tự tìm kiếm' : 'không có dữ liệu trực tuyến: chỉ nêu yếu tố cần theo dõi, không bịa tin tức hay số liệu hiện tại';
+                return `Là một chuyên gia phân tích thị trường tài chính, hãy phân tích toàn diện về đồng coin '${displayName}' (${binanceSymbol}) để đưa ra lời khuyên giao dịch ngắn hạn.
             
             **Phân tích dựa trên các yếu tố sau:**
             
             1.  **Dữ liệu Kỹ thuật (cung cấp):**
                 ${dataContext}
             
-            2.  **Tâm lý Thị trường Chung (tự tìm kiếm):** Xu hướng hiện tại của Bitcoin và các altcoin lớn đang ảnh hưởng thế nào? Thị trường đang trong giai đoạn "tham lam" hay "sợ hãi"?
+            2.  **Tâm lý Thị trường Chung (${source}):** Xu hướng hiện tại của Bitcoin và các altcoin lớn đang ảnh hưởng thế nào? Thị trường đang trong giai đoạn "tham lam" hay "sợ hãi"?
             
-            3.  **Bối cảnh Kinh tế Vĩ mô (tự tìm kiếm):** Có tin tức nào gần đây về lạm phát, quyết định lãi suất của FED, hoặc các sự kiện kinh tế toàn cầu có thể tác động đến thị trường tiền điện tử không?
+            3.  **Bối cảnh Kinh tế Vĩ mô (${source}):** Có tin tức nào gần đây về lạm phát, quyết định lãi suất của FED, hoặc các sự kiện kinh tế toàn cầu có thể tác động đến thị trường tiền điện tử không?
             
             **Yêu cầu đầu ra:**
             
@@ -315,30 +376,32 @@
             
             **Tuyên bố miễn trừ trách nhiệm:** Luôn thêm dòng chữ "Lưu ý: Phân tích này chỉ mang tính chất tham khảo, không phải là lời khuyên đầu tư chuyên nghiệp." ở cuối cùng.
             Giữ câu trả lời bằng tiếng Việt.`;
-            const apiKey = "AIzaSyB-a2SJULSailN2v0KAcncutoBSpDlsJvM"; 
+            };
 
             try {
-                const response = await fetch(GEMINI_API_URL + apiKey, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: userQuery }] }],
-                        tools: [{ "google_search": {} }],
-                    })
-                });
-                if (!response.ok) throw new Error(`Gemini API error: ${response.status}`);
-                const result = await response.json();
-                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (text) {
-                    let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
-                    container.html(`<p class="small">${formattedText}</p>`);
-                } else {
-                    throw new Error("Không nhận được nội dung từ Gemini.");
+                let text, usedSearch = true;
+                try {
+                    text = await callGemini(apiKey, buildQuery(true), true);
+                } catch (error) {
+                    // Gói miễn phí không có Google Search: thử lại không kèm tìm kiếm
+                    if (error.invalidKey || ![400, 403, 429].includes(error.status)) throw error;
+                    console.warn("Gemini từ chối yêu cầu kèm Google Search, thử lại không tìm kiếm:", error);
+                    usedSearch = false;
+                    text = await callGemini(apiKey, buildQuery(false), false);
                 }
+
+                const formattedText = $('<div>').text(text).html().replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+                const note = usedSearch ? '' : '<p class="small text-warning">API key này không dùng được Google Search, nên phân tích chỉ dựa trên dữ liệu Binance, không có tin tức mới.</p>';
+                container.html(`${note}<p class="small">${formattedText}</p>`);
             } catch (error) {
                 console.error("Lỗi khi gọi Gemini API:", error);
-                container.html(`<div class="p-3 text-center text-danger">Không thể tải phân tích. Vui lòng thử lại.</div>`);
                 button.prop('disabled', false);
+                if (error.invalidKey || error.status === 403) {
+                    showGeminiKeyForm(container, `API key bị Google từ chối (${error.message}). Vui lòng nhập key khác.`, retry);
+                } else {
+                    const reason = error.status === 429 ? 'Đã hết hạn mức Gemini, vui lòng thử lại sau.' : `Không thể tải phân tích: ${error.message}`;
+                    container.empty().append($('<div class="p-3 text-center text-danger">').text(reason));
+                }
             }
         }
         
