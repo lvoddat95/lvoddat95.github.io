@@ -1,264 +1,1475 @@
 <!DOCTYPE html>
-<html lang="vi" data-bs-theme="dark">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1D1B19">
     <title>Tra Cứu Tiền Điện Tử</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22orange%22%20stroke-width%3D%222%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%3E%3C/circle%3E%3Cpath%20d%3D%22M16%208h-6a2%202%200%201%200%200%204h4a2%202%200%201%201%200%204H8%22%3E%3C/path%3E%3Cpath%20d%3D%22M12%204v2%22%3E%3C/path%3E%3Cpath%20d%3D%22M12%2018v2%22%3E%3C/path%3E%3C/svg%3E">
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&display=swap">
     <style>
+        :root {
+            color-scheme: dark;
+            --bg: #141312; --surface: #1D1B19; --raised: #292623; --selected: #23314A;
+            --line: #37332F; --edge: #857E74;
+            --text: #F2EFE9; --muted: #B8B1A6; --disabled: #8E877D;
+            --accent: #A3C4FF; --accent-hover: #BDD5FF; --accent-press: #86AEF2; --on-accent: #0F1D33;
+            --up: #3CC9A4; --down: #FF8A8F; --warn: #F2C063; --warn-tint: #352A14;
+            --ease: cubic-bezier(.16, 1, .3, 1);
+            --list-w: 544px;
+            --gutter: 16px;
+            --control: 36px;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         body {
-            font-family: 'Inter', sans-serif;
+            margin: 0; background: var(--bg); color: var(--text);
+            font: 400 .875rem/1.43 Archivo, "Segoe UI", Roboto, system-ui, sans-serif;
+            /* Chữ số Archivo chỉ đều nhau khi bật tnum */
+            font-variant-numeric: tabular-nums;
+            caret-color: var(--accent); accent-color: var(--accent);
         }
-        .price-up {
-            color: #198754; /* Bootstrap success color */
+        h1, h2, h3, p, ul { margin: 0; padding: 0; }
+        ul { list-style: none; }
+        h1 { font-size: 1rem; line-height: 1.5; font-weight: 600; }
+        h2 { font-size: 1.125rem; line-height: 1.34; font-weight: 600; }
+        h3 { font-size: .9375rem; line-height: 1.34; font-weight: 600; }
+        a { color: var(--accent); text-underline-offset: 3px; }
+        a:hover { color: var(--accent-hover); }
+        ::selection { background: var(--accent); color: var(--on-accent); }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        h2:focus-visible { outline: none; }
+        button, input, select { font: inherit; color: inherit; }
+        .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        .muted { color: var(--muted); }
+        .up { color: var(--up); }
+        .down { color: var(--down); }
+        .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; }
+        .sk { display: inline-block; height: 10px; border-radius: 3px; background: var(--raised); vertical-align: middle; }
+
+        /* Nút và ô nhập */
+        .btn, .icon-btn, select, input[type="text"] {
+            min-height: var(--control); border: 1px solid var(--edge); border-radius: 6px; background: var(--raised);
+            transition: background-color .16s var(--ease), border-color .16s var(--ease), color .16s var(--ease);
         }
-        .price-down {
-            color: #dc3545; /* Bootstrap danger color */
+        .btn { padding: 0 12px; font-weight: 500; cursor: pointer; }
+        .icon-btn { display: inline-grid; place-items: center; width: var(--control); padding: 0; flex: none; border-color: transparent; background: none; cursor: pointer; }
+        .btn:hover, .icon-btn:hover, select:hover, input[type="text"]:hover { border-color: var(--accent); }
+        .btn:active, .icon-btn:active { background: var(--selected); }
+        .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+        .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+        .btn-primary:active { background: var(--accent-press); border-color: var(--accent-press); }
+        .btn:disabled, .icon-btn:disabled { background: var(--raised); border-color: var(--line); color: var(--disabled); cursor: default; }
+        .icon-btn:disabled { background: none; border-color: transparent; }
+        .link-btn { min-height: 24px; padding: 0; border: 0; background: none; color: var(--accent); font-weight: 500; cursor: pointer; text-align: left; }
+        .link-btn:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 3px; }
+        .link-btn:disabled { color: var(--disabled); text-decoration: none; cursor: default; }
+        input[type="text"] { width: 100%; padding: 0 10px; }
+        input::placeholder { color: var(--muted); opacity: 1; }
+        select { padding: 0 6px; cursor: pointer; }
+        select:disabled { color: var(--disabled); border-color: var(--line); cursor: default; }
+        input[aria-invalid="true"] { border-color: var(--down); }
+
+        /* Khung trang */
+        #topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 6px var(--gutter); background: var(--surface); border-bottom: 1px solid var(--line); }
+
+        /* Bảng tính */
+        #calc { padding: 12px var(--gutter) 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+        .calc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .calc-head h2 { font-size: .9375rem; margin-right: auto; }
+        .calc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+        .field label, .result span { display: block; margin-bottom: 4px; font-size: .8125rem; font-weight: 500; color: var(--muted); }
+        .note { font-size: .8125rem; line-height: 1.38; color: var(--muted); }
+        .note:not(:empty) { margin-top: 4px; }
+        .note.bad { color: var(--down); }
+        .result output { display: block; min-height: 24px; font-weight: 600; overflow-wrap: anywhere; }
+        .result.main output { font-size: 1.125rem; line-height: 1.34; }
+        #calc > .muted { font-size: .8125rem; }
+
+        /* Danh sách funding */
+        #listControls { display: flex; gap: 8px; padding: 8px var(--gutter); background: var(--bg); }
+        .search { position: relative; flex: 1; min-width: 0; }
+        .search > .icon { position: absolute; left: 10px; top: 50%; translate: 0 -50%; color: var(--muted); pointer-events: none; }
+        .search input[type="text"] { padding: 0 60px 0 36px; }
+        .search kbd { position: absolute; right: 10px; top: 50%; translate: 0 -50%; font-family: inherit; font-size: .8125rem; font-weight: 500; line-height: 1; color: var(--muted); pointer-events: none; }
+        .search input:focus ~ kbd, .search #searchClear:not([hidden]) ~ kbd { display: none; }
+        .search .icon-btn { position: absolute; right: 0; top: 0; }
+        #sortSelect { display: none; }
+        #listStatus { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 28px; padding: 0 var(--gutter) 4px; font-size: .8125rem; font-weight: 500; color: var(--muted); }
+        #listStatus.warn #listStatusText { color: var(--warn); }
+        #listStatusText .icon { width: 16px; height: 16px; margin-right: 6px; }
+        #fundingTable { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+        #fundingTable th { position: sticky; top: 0; z-index: 1; height: 30px; padding: 0; background: var(--surface); box-shadow: inset 0 -1px var(--line), 1px 0 var(--surface); font-size: .8125rem; font-weight: 500; text-align: right; }
+        #fundingTable th button { display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; width: 100%; min-height: 30px; padding: 0 8px 0 0; border: 0; background: none; color: var(--muted); font-weight: 500; cursor: pointer; }
+        #fundingTable th button:hover, #fundingTable th[aria-sort] button { color: var(--text); }
+        #fundingTable th button:focus-visible { outline-offset: -2px; }
+        #fundingTable th .icon { width: 14px; height: 14px; visibility: hidden; transition: rotate .16s var(--ease); }
+        #fundingTable th[aria-sort] .icon { visibility: visible; }
+        #fundingTable th[aria-sort="descending"] .icon { rotate: 180deg; }
+        #fundingTable th.c-pair button { justify-content: flex-start; padding: 0 0 0 var(--gutter); }
+        #fundingTable td { height: 32px; padding: 0 8px 0 0; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+        #fundingTable td.c-pair { padding-left: var(--gutter); text-align: left; overflow: hidden; text-overflow: ellipsis; }
+        .c-rate { width: 92px; } .c-rate8 { width: 88px; } .c-next { width: 104px; } .c-chg { width: 88px; } .c-price { width: 100px; } .c-go { width: 28px; }
+        td.c-rate { font-weight: 600; }
+        #fundingTable td.c-go { padding: 0 8px 0 0; color: var(--muted); }
+        td.c-go .icon { width: 16px; height: 16px; }
+        .iv { display: inline-block; width: 24px; color: var(--muted); }
+        .sub { display: none; }
+        #funding-rate-table-body tr[data-symbol] { cursor: pointer; transition: background-color .16s var(--ease); }
+        #funding-rate-table-body tr.sel { background: var(--selected); outline: 1px solid var(--accent); outline-offset: -1px; }
+        .pair { color: var(--text); font-weight: 600; text-decoration: none; }
+        .pair:focus-visible, .other:focus-visible { outline: none; }
+        #funding-rate-table-body tr:has(.pair:focus-visible), .other:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+        @media (hover: hover) {
+            #funding-rate-table-body tr[data-symbol]:not(.sel):hover, .other:hover { background: var(--raised); }
+            #funding-rate-table-body tr[data-symbol]:hover .pair, .other:hover .other-name { color: var(--text); text-decoration: underline; }
         }
-        .list-group-item-action {
-            cursor: pointer;
+        #listEmpty { padding: 32px var(--gutter); max-width: 60ch; }
+        #listEmpty button { margin-top: 12px; }
+        #others h3 { padding: 24px var(--gutter) 8px; }
+        #othersNote { padding: 8px var(--gutter) 16px; font-size: .8125rem; }
+        #othersNote:empty { display: none; }
+        .other { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px var(--gutter); border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
+        .pair, .other { scroll-margin: 40px 0 10px; }
+        .other[aria-current] { background: var(--selected); outline: 1px solid var(--accent); outline-offset: -1px; }
+        .other-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .other-sym { margin-left: auto; color: var(--muted); }
+        .logo { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--raised); font-size: .8125rem; font-weight: 600; object-fit: cover; }
+        #listFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 36px; padding: 6px var(--gutter); border-top: 1px solid var(--line); background: var(--surface); font-size: .8125rem; color: var(--muted); }
+        #hiddenNote { width: 100%; }
+
+        /* Chi tiết coin */
+        #coinBar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 var(--gutter); background: var(--surface); border-bottom: 1px solid var(--line); }
+        #coinId { display: flex; flex: 1; align-items: baseline; gap: 12px; min-width: 0; }
+        #coinTitle, #coinName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #coinTitle { flex: none; max-width: 100%; font-size: 1.375rem; line-height: 1.28; }
+        #coinPrice { margin-left: auto; font-size: 1.375rem; line-height: 1.28; font-weight: 600; white-space: nowrap; }
+        #priceChange { font-size: .875rem; }
+        #coinInfo { padding: 10px var(--gutter); }
+        #coinUnit, #priceStale { font-size: .8125rem; }
+        #priceStale { color: var(--warn); }
+        #chart { padding: 0 var(--gutter); }
+        #tvNote { display: flex; gap: 8px; margin-bottom: 8px; padding: 8px 12px; border-radius: 6px; background: var(--warn-tint); color: var(--warn); }
+        #tvBox { position: relative; overflow: hidden; height: clamp(360px, calc(100dvh - 196px), 760px); border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+        #tvBox iframe { position: relative; display: block; width: 100%; height: 100%; border: 0; }
+        #tvLoading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+        #chartFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; min-height: 44px; font-size: .8125rem; font-weight: 500; }
+        #chartFoot a { display: inline-flex; align-items: center; gap: 4px; }
+        #chartFoot .icon { width: 14px; height: 14px; }
+        #tvCaption { color: var(--muted); }
+        #tvIntervalWrap { display: flex; align-items: center; gap: 8px; margin-left: auto; color: var(--muted); }
+        #tvIntervalWrap select { --control: 30px; color: var(--text); }
+        #coinData { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; padding: 16px var(--gutter) 32px; border-top: 1px solid var(--line); }
+        #coinData h3 { margin-bottom: 8px; }
+        #coinData section { min-width: 0; }
+        #exchange-list-section .body { overflow-x: auto; }
+        .data { width: 100%; border-collapse: collapse; }
+        .data th { padding: 0 8px 6px 0; font-size: .8125rem; font-weight: 500; color: var(--muted); text-align: left; border-bottom: 1px solid var(--line); }
+        .data td { height: 32px; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); overflow-wrap: break-word; }
+        .data th.n, .data td.n { padding-right: 0; padding-left: 8px; text-align: right; white-space: nowrap; }
+        .data td.n { font-weight: 600; }
+        .ex { display: flex; align-items: center; gap: 8px; }
+        #coinData .link-btn { margin-top: 8px; }
+
+        /* Phân tích AI: giữ nguyên tên lớp mà phần code Gemini đang dùng */
+        .gemini { padding: 16px var(--gutter); border-top: 1px solid var(--line); }
+        .gemini-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+        .gemini-head .btn { margin-left: auto; }
+        #gemini-analysis-result:not(:empty) { margin-top: 12px; }
+        .gemini .d-flex { display: flex; align-items: center; gap: 8px; }
+        .gemini .spinner-border { width: 16px; height: 16px; flex: none; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin .75s linear infinite; }
+        @keyframes spin { to { rotate: 360deg; } }
+        .gemini .text-danger { color: var(--down); }
+        .gemini .text-warning { margin-bottom: 8px; color: var(--warn); }
+        .gemini .mb-2 { margin-bottom: 8px; }
+        .gemini .form-label { display: block; margin-bottom: 4px; font-size: .8125rem; font-weight: 500; color: var(--muted); }
+        .gemini .input-group { display: flex; gap: 8px; max-width: 560px; }
+        .gemini .form-control { flex: 1; min-width: 0; min-height: var(--control); padding: 0 10px; border: 1px solid var(--edge); border-radius: 6px; background: var(--raised); }
+        .gemini .form-text { margin-top: 8px; font-size: .8125rem; color: var(--muted); }
+        .gemini p.small { max-width: 70ch; line-height: 1.57; overflow-wrap: anywhere; }
+
+        /* Màn hình rộng: danh sách bên trái, coin bên phải */
+        @media (min-width: 1100px) {
+            #app { display: grid; height: max(100dvh, 480px); grid-template: auto auto minmax(0, 1fr) / var(--list-w) minmax(0, 1fr); }
+            main { display: contents; }
+            #topbar { grid-area: 1 / 1; }
+            #calc { grid-area: 2 / 1; max-height: 60dvh; overflow-y: auto; }
+            #list { grid-area: 3 / 1; min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+            #listScroll, #coin { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; scrollbar-gutter: stable; }
+            #coin { grid-area: 1 / 2 / -1 / 3; border-left: 1px solid var(--line); }
+            #backBtn, #prevCoin, #nextCoin, #coinNameNarrow { display: none; }
+            .c-price { display: none; }
         }
-        .table-responsive {
-            max-height: 60vh;
+        @media (min-width: 1100px) and (max-width: 1279.98px) { :root { --list-w: 456px; } .c-chg { display: none; } #coinData { grid-template-columns: minmax(0, 1fr); } }
+        @media (min-width: 1600px) { :root { --list-w: 640px; } .c-price { display: table-cell; } }
+
+        /* Màn hình hẹp: mỗi lúc một phần */
+        @media (max-width: 1099.98px) {
+            :root { --control: 44px; --gutter: max(16px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+            body[data-view="list"] #coin, body[data-view="coin"] #list { display: none; }
+            #list, #coin { min-height: 100svh; }        /* ít kết quả vẫn cuộn được qua bảng tính */
+            input[type="text"], select, .gemini .form-control { font-size: 1rem; }
+            #listControls { position: sticky; top: 0; z-index: 3; }
+            #fundingTable th { top: 60px; }
+            #fundingTable th, #fundingTable th button { height: 44px; min-height: 44px; }
+            #fundingTable td { height: 44px; }
+            .search kbd { display: none; }
+            .pair, .other { scroll-margin-top: 124px; }
+            .other { min-height: 44px; }
+            .search input[type="text"] { padding-right: 44px; }
+            .link-btn { min-height: 44px; }
+            #coinBar { min-height: 56px; padding: 0 calc(var(--gutter) - 10px); }
+            #coinId { flex-direction: column; gap: 0; }
+            #coinName { display: none; }
+            #coinTitle, #coinPrice { font-size: 1rem; line-height: 1.375; margin: 0; white-space: normal; }
+            #tvBox { height: max(380px, 52svh); }
+            #tvIntervalWrap select { --control: 44px; }
+            #chartFoot a { min-height: 44px; }
+            #coinData, #listFoot { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
         }
-        .clickable-coin {
-            cursor: pointer;
-            text-decoration: none;
+        @media (max-width: 759.98px) { #coinData { grid-template-columns: minmax(0, 1fr); } }
+        @media (max-width: 639.98px) {
+            #listControls { flex-wrap: wrap; }
+            .search { flex: 1 0 100%; }
+            #typeFilter, #sortSelect { display: block; flex: 1; min-width: 0; }
+            #fundingTable th { position: static; }
+            .c-price, .c-rate8, .c-chg, .iv { display: none; }
+            #fundingTable td { height: 56px; }
+            #fundingTable .c-rate { width: 104px; } #fundingTable .c-next { width: 88px; }
+            .sub { display: block; font-size: .8125rem; line-height: 1.38; font-weight: 500; color: var(--muted); }
+            .sub b { font-weight: 500; }
+            .calc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            #chart { padding: 0 12px; }
+            #tvBox { height: clamp(340px, 58svh, 480px); }
+            #tvIntervalWrap { margin-left: 0; }
+            .gemini .input-group { flex-direction: column; }
+            .gemini .input-group .form-control { flex: none; width: 100%; }
         }
-        .clickable-coin:hover {
-            text-decoration: underline;
+        @media (max-width: 359.98px) { .ex .logo { display: none; } }
+        /* Điện thoại xoay ngang: biểu đồ phải vừa màn hình */
+        @media (max-width: 1099.98px) and (max-height: 500px) { #tvBox { height: max(220px, calc(100svh - 72px)); } }
+        @media (pointer: coarse) {
+            :root { --control: 44px; }
+            #fundingTable td, #fundingTable th, #fundingTable th button { height: 44px; min-height: 44px; }
+            .link-btn, .other, #chartFoot a { min-height: 44px; }
+            #tvIntervalWrap select { --control: 44px; }
+            input[type="text"], select, .gemini .form-control { font-size: 1rem; }
         }
-        /* Allow decimals in number input */
-        input[type=number] {
-         -moz-appearance: textfield;
-        }
-        input::-webkit-outer-spin-button,
-        input::-webkit-inner-spin-button {
-          -webkit-appearance: none;
-          margin: 0;
+        @media (pointer: coarse) and (min-width: 1100px) { .pair, .other { scroll-margin-top: 60px; } }
+        @media (pointer: coarse) and (max-width: 639.98px) { #fundingTable td { height: 56px; } }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
         }
     </style>
 </head>
-<body class="bg-dark text-light">
+<body data-view="list">
+    <svg hidden>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+        <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+        <symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+        <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+        <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></symbol>
+        <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01"/></symbol>
+    </svg>
 
-    <div class="container my-4 my-md-5">
-        <h1 class="text-center mb-4">Tra Cứu Tiền Điện Tử</h1>
+    <div id="app">
+        <header id="topbar">
+            <h1>Tra Cứu Tiền Điện Tử</h1>
+            <button type="button" class="btn" id="calcToggle" aria-expanded="false" aria-controls="calc">Tính lãi/lỗ</button>
+        </header>
 
-        <!-- Search Input and Container -->
-        <div class="row justify-content-center">
-            <div class="col-lg-8" id="search-container-wrapper">
-                <div class="input-group mb-3">
-                    <input type="text" id="searchInput" class="form-control form-control-lg" placeholder="Nhập tên hoặc ký hiệu (ví dụ: BTC, Bitcoin)">
-                    <button id="refreshBtn" class="btn btn-primary" type="button" title="Tải dữ liệu mới">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-clockwise" viewBox="0 0 16 16">
-                          <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z"/>
-                          <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466"/>
-                        </svg>
-                    </button>
+        <main>
+            <section id="calc" aria-labelledby="calcTitle" hidden>
+                <div class="calc-head">
+                    <h2 id="calcTitle">Tính lãi/lỗ</h2>
+                    <button type="button" class="btn" id="useCoinPrice" hidden></button>
+                    <button type="button" class="icon-btn" id="calcClose" aria-label="Đóng bảng tính"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
                 </div>
-                 <div id="results" class="list-group position-absolute w-100" style="z-index: 1000; max-width: calc(100% - 24px); display: none;"></div>
-                 <div id="status-message" class="text-center text-muted small mt-2" style="height: 1.25rem;"></div>
-            </div>
-        </div>
+                <div class="calc-grid">
+                    <div class="field"><label for="initialValue">Giá trị ban đầu</label><input id="initialValue" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="initialValueNote"><p class="note" id="initialValueNote"></p></div>
+                    <div class="field"><label for="finalValue">Giá trị cuối cùng</label><input id="finalValue" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="finalValueNote"><p class="note" id="finalValueNote"></p></div>
+                    <div class="field"><label for="leverage">Đòn bẩy</label><input id="leverage" type="text" inputmode="decimal" autocomplete="off" value="1" aria-describedby="leverageNote"><p class="note" id="leverageNote"></p></div>
+                    <div class="result main"><span id="lblPnl">% Lãi/Lỗ</span><output id="profitOrLoss" aria-labelledby="lblPnl">—</output></div>
+                    <div class="result"><span id="lblPct">Phần trăm thay đổi</span><output id="percentageChange" aria-live="off" aria-labelledby="lblPct">—</output></div>
+                    <div class="result"><span id="lblDiff">Sự khác biệt</span><output id="difference" aria-live="off" aria-labelledby="lblDiff">—</output></div>
+                </div>
+                <p class="muted">Tính cho lệnh Long, chưa gồm phí giao dịch và funding.</p>
+            </section>
 
-        <!-- Real-time Funding Rate Table -->
-        <div class="card bg-dark-subtle mt-5">
-            <div class="card-header">
-                <h2 class="h5 mb-0">Bảng Funding Rate Real-time (Binance)</h2>
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-dark table-hover mb-0">
-                        <thead>
-                            <tr>
-                                <th scope="col" class="px-3">Cặp Giao Dịch</th>
-                                <th scope="col" class="px-3">TG Funding Tiếp</th> 
-                                <th scope="col" class="text-end px-3">Tỷ lệ Funding</th>
-                            </tr>
-                        </thead>
-                        <tbody id="funding-rate-table-body">
-                            <!-- Data will be loaded here -->
-                        </tbody>
+            <section id="list" aria-labelledby="listTitle">
+                <h2 id="listTitle" class="sr" tabindex="-1">Funding rate trên Binance Futures</h2>
+                <div id="listControls" role="search">
+                    <div class="search">
+                        <label for="searchInput" class="sr">Tìm coin</label>
+                        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                        <input id="searchInput" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tìm coin hoặc mã (BTC, Bitcoin)">
+                        <button type="button" class="icon-btn" id="searchClear" aria-label="Xóa tìm kiếm" hidden><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+                        <kbd aria-hidden="true">Ctrl K</kbd>
+                    </div>
+                    <label for="typeFilter" class="sr">Loại hợp đồng</label>
+                    <select id="typeFilter" disabled><option value="all">Tất cả loại</option><option value="coin">Coin</option><option value="other">Cổ phiếu, hàng hóa</option></select>
+                    <label for="sortSelect" class="sr">Sắp xếp</label>
+                    <select id="sortSelect" autocomplete="off">
+                        <option value="rate:1">Funding âm nhất</option><option value="rate:-1">Funding dương nhất</option>
+                        <option value="rate8:1">Quy 8h âm nhất</option><option value="rate8:-1">Quy 8h dương nhất</option>
+                        <option value="chg:-1">Tăng 24h nhiều nhất</option><option value="chg:1">Giảm 24h nhiều nhất</option>
+                        <option value="next:1">Sắp tới kỳ</option><option value="next:-1">Lâu tới kỳ nhất</option>
+                        <option value="pair:1">Tên A đến Z</option><option value="pair:-1">Tên Z đến A</option>
+                        <option value="price:-1">Giá cao nhất</option><option value="price:1">Giá thấp nhất</option>
+                    </select>
+                </div>
+                <div id="listStatus"><p id="listStatusText"></p><button type="button" class="link-btn" id="listRetry" hidden>Thử lại</button><button type="button" class="link-btn" id="reorderBtn" hidden>Thứ tự đã đổi, sắp xếp lại</button></div>
+                <div id="listScroll">
+                    <table id="fundingTable" aria-labelledby="listTitle">
+                        <thead><tr>
+                            <th scope="col" class="c-pair" aria-label="Cặp USDT"><button type="button" data-sort="pair">Cặp USDT<svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button></th>
+                            <th scope="col" class="c-price" aria-label="Giá"><button type="button" data-sort="price"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Giá</button></th>
+                            <th scope="col" class="c-rate" aria-label="Funding" aria-sort="ascending"><button type="button" data-sort="rate"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Funding</button></th>
+                            <th scope="col" class="c-rate8" aria-label="Quy 8h"><button type="button" data-sort="rate8" title="Funding quy về 8 giờ, để so sánh các cặp chốt mỗi 1, 4 và 8 giờ"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Quy 8h</button></th>
+                            <th scope="col" class="c-next" aria-label="Kỳ tới"><button type="button" data-sort="next"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Kỳ tới</button></th>
+                            <th scope="col" class="c-chg" aria-label="24h"><button type="button" data-sort="chg"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>24h</button></th>
+                            <th scope="col" class="c-go" aria-label="Mở"></th>
+                        </tr></thead>
+                        <tbody id="funding-rate-table-body"></tbody>
                     </table>
+                    <div id="listEmpty" hidden><p id="listEmptyText"></p><button type="button" class="btn" id="listEmptyBtn" hidden></button></div>
+                    <div id="others" hidden><h3>Coin khác trong danh mục</h3><ul id="otherList"></ul><p id="othersNote" class="muted"></p></div>
                 </div>
-            </div>
-        </div>
+                <footer id="listFoot"><p id="status-message"></p><button type="button" class="link-btn" id="refreshBtn">Tải lại danh mục</button><p id="hiddenNote" hidden></p></footer>
+            </section>
 
-        <!-- Percentage Change Calculator -->
-        <div class="card bg-dark-subtle mt-5">
-             <div class="card-header">
-                <h2 class="h5 mb-0">Công cụ tính toán chênh lệch</h2>
-            </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label for="initialValue" class="form-label">Giá trị ban đầu V₁</label>
-                        <input type="number" step="any" id="initialValue" class="form-control" placeholder="0,000"> 
-                    </div>
-                    <div class="col-md-6">
-                        <label for="finalValue" class="form-label">Giá trị cuối cùng V₂</label>
-                        <input type="number" step="any" id="finalValue" class="form-control" placeholder="0,000"> 
-                    </div>
-                     <div class="col-md-6">
-                        <label for="leverage" class="form-label">Đòn bẩy</label>
-                        <input type="number" id="leverage" min="0" max="200" value="1" class="form-control" placeholder="1">
-                    </div>
-                     <div class="col-md-6">
-                        <label for="profitOrLoss" class="form-label">% Lãi/Lỗ</label>
-                        <div class="input-group">
-                            <input type="text" id="profitOrLoss" class="form-control" readonly>
-                            <span class="input-group-text">%</span>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="percentageChange" class="form-label">Phần trăm thay đổi</label>
-                        <div class="input-group">
-                            <input type="text" id="percentageChange" class="form-control" readonly>
-                             <span class="input-group-text">%</span>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="difference" class="form-label">Sự khác biệt</label>
-                        <input type="text" id="difference" class="form-control" readonly>
+            <section id="coin" aria-labelledby="coinTitle">
+                <div id="coinBar">
+                    <button type="button" class="icon-btn" id="backBtn" aria-label="Về danh sách"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+                    <div id="coinId"><h2 id="coinTitle" tabindex="-1"></h2><span id="coinName" class="muted"></span><p id="coinPrice"><span id="priceNow"></span> <span id="priceChange"></span></p></div>
+                    <button type="button" class="icon-btn" id="prevCoin" aria-label="Coin trước"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
+                    <button type="button" class="icon-btn" id="nextCoin" aria-label="Coin tiếp theo"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
+                </div>
+                <div id="coinInfo"><p id="coinNameNarrow" class="muted"></p><p id="coinFunding"></p><p id="coinUnit" class="muted" hidden></p><p id="priceStale" hidden></p></div>
+                <div id="chart">
+                    <p id="tvNote" role="status" hidden></p>
+                    <div id="tvBox"><p id="tvLoading"></p></div>
+                    <div id="chartFoot">
+                        <p id="tvCaption" class="tradingview-widget-copyright"><a id="tvLink" target="_blank" rel="noopener nofollow"><span id="tvName"></span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a> theo TradingView<span id="tvExchange"></span></p>
+                        <a id="binanceLink" target="_blank" rel="noopener" hidden>Mở trên Binance<svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+                        <label id="tvIntervalWrap">Khung mở sẵn <select id="tvInterval"><option value="15">15 phút</option><option value="60">1 giờ</option><option value="240">4 giờ</option><option value="D">1 ngày</option></select></label>
                     </div>
                 </div>
-            </div>
-        </div>
+                <div id="geminiSlot"></div>
+                <div id="coinData">
+                    <section id="historical-funding-section" aria-labelledby="histTitle"><h3 id="histTitle">Funding 10 kỳ gần nhất</h3><div class="body"></div></section>
+                    <section id="exchange-list-section" aria-labelledby="exTitle"><h3 id="exTitle">Sàn futures</h3><div class="body"></div></section>
+                </div>
+            </section>
+        </main>
     </div>
+    <p id="live" class="sr" role="status"></p>
 
-    <!-- Exchange Modal -->
-    <div class="modal fade" id="exchangeModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
-      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-          <div class="modal-header">
-            <div>
-              <h5 class="modal-title" id="modalTitle"></h5>
-              <div id="current-price-section" class="text-muted small"></div> 
-            </div>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body" id="modalBody">
-            <!-- Content will be injected here -->
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- jQuery and Bootstrap JS -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- jQuery chỉ còn dùng cho phần Gemini -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 
     <script>
-        // API and Constants
         const API_DATA_LIST_URL = 'https://dncapi.flink1.com/api/v2/coin/data_list?webp=1';
-        const API_MARKET_TICKER_URL = 'https://dncapi.flink1.com/api/v2/Coin/market_ticker?tickertype=1&webp=1';
+        const API_MARKET_TICKER_URL = 'https://dncapi.flink1.com/api/v2/Coin/market_ticker?webp=1';
         const API_BINANCE_FUNDING_RATE_URL = 'https://fapi.binance.com/fapi/v1/fundingRate';
-        const API_BINANCE_PREMIUM_INDEX_URL = 'https://fapi.binance.com/fapi/v1/premiumIndex'; 
+        const API_BINANCE_PREMIUM_INDEX_URL = 'https://fapi.binance.com/fapi/v1/premiumIndex';
+        const API_BINANCE_TICKER_24H_URL = 'https://fapi.binance.com/fapi/v1/ticker/24hr';
+        const API_BINANCE_EXCHANGE_INFO_URL = 'https://fapi.binance.com/fapi/v1/exchangeInfo';
+        const API_BINANCE_FUNDING_INFO_URL = 'https://fapi.binance.com/fapi/v1/fundingInfo';
         const API_BINANCE_KLINES_URL = 'https://fapi.binance.com/fapi/v1/klines';
         const API_BINANCE_LONG_SHORT_URL = 'https://fapi.binance.com/futures/data/globalLongShortAccountRatio';
         const API_BINANCE_OPEN_INTEREST_URL = 'https://fapi.binance.com/fapi/v1/openInterest';
-        const API_BINANCE_TICKER_PRICE_URL = 'https://fapi.binance.com/fapi/v1/ticker/price'; // Added Binance price API
         const IMAGE_BASE_URL = 'https://s2.flink1.com/cdn-cgi/image/width=40,quality=75/logo/1/';
         const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent';
         // Key do người dùng tự nhập, chỉ lưu trong trình duyệt. KHÔNG ghi key vào file này: repo công khai nên key sẽ bị lộ và bị Google khóa.
         const GEMINI_KEY_STORAGE = 'geminiApiKey';
 
         const CACHE_KEY = 'cryptoApiCache';
+        const CACHE_TIME_KEY = 'cryptoApiCacheAt';
+        const PREFS_KEY = 'scoinPrefs';
         const MAX_RESULTS = 100;
-        
-        let cryptoData = [];
-        let exchangeModal; // Defined globally to be accessible
+        const PAGE_TITLE = document.title;
 
-        // --- Data Fetching and Caching ---
-        async function refreshData() {
-            $('#refreshBtn').prop('disabled', true);
-            $('#status-message').text('Đang tải dữ liệu mới...');
+        // --- Tiện ích ---
+        const $id = (id) => document.getElementById(id);
+        const wide = matchMedia('(min-width: 1100px)');
+
+        function el(tag, props, ...kids) {
+            const node = Object.assign(document.createElement(tag), props);
+            node.append(...kids);
+            return node;
+        }
+        function icon(name) {
+            const ns = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(ns, 'svg'), use = document.createElementNS(ns, 'use');
+            svg.setAttribute('class', 'icon');
+            svg.setAttribute('aria-hidden', 'true');
+            use.setAttribute('href', `#i-${name}`);
+            svg.append(use);
+            return svg;
+        }
+        const put = (node, text) => { if (node.textContent !== text || node.firstElementChild) node.textContent = text; };
+        const setClass = (node, name) => { if (node.className !== name) node.className = name; };
+        const skeleton = (width) => { const s = el('span', { className: 'sk' }); s.style.width = `${width}px`; return s; };
+        const say = (text) => { $id('live').textContent = text; };
+
+        // localStorage có thể bị chặn hoặc đầy: trang vẫn phải chạy
+        const store = {
+            get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+            json(key) { try { return JSON.parse(this.get(key)); } catch { return null; } },
+            set(key, value) { try { localStorage.setItem(key, value); return true; } catch { return false; } }
+        };
+        const prefs = Object.assign({ type: 'all', interval: '60', calc: null }, store.json(PREFS_KEY));
+        if (!['all', 'coin', 'other'].includes(prefs.type)) prefs.type = 'all';
+        if (!['15', '60', '240', 'D'].includes(prefs.interval)) prefs.interval = '60';
+        const savePrefs = () => store.set(PREFS_KEY, JSON.stringify(prefs));
+
+        async function getJSON(url, { signal, timeout = 10000, cache } = {}) {
+            const c = new AbortController(), stop = () => c.abort();
+            const timer = setTimeout(stop, timeout);
+            if (signal) signal.aborted ? stop() : signal.addEventListener('abort', stop, { once: true });
             try {
-                const data = await $.getJSON(API_DATA_LIST_URL);
-                const processedData = data.data
-                    .filter(item => (item[0] || item[1]) && item[3] && item[4] === '1')
-                    .map(item => ({
-                        code: item[0] || item[1],
-                        displayName: item[1],
-                        symbol: item[3],
-                        imageUrl: `${IMAGE_BASE_URL}${item[5]}`
-                    }));
-                localStorage.setItem(CACHE_KEY, JSON.stringify(processedData));
-                cryptoData = processedData;
-                $('#status-message').text('Dữ liệu đã được cập nhật thành công!');
-            } catch (error) {
-                console.error("Không thể lấy dữ liệu tiền điện tử:", error);
-                $('#status-message').text('Lỗi khi cập nhật dữ liệu.');
+                const response = await fetch(url, { signal: c.signal, cache });
+                const body = await response.json().catch(() => null);
+                if (!response.ok || body === null) {
+                    const error = new Error((body && body.msg) || `HTTP ${response.status}`);
+                    error.status = response.status;
+                    throw error;
+                }
+                return body;
             } finally {
-                setTimeout(() => $('#status-message').text(''), 3000);
-                $('#refreshBtn').prop('disabled', false);
+                clearTimeout(timer);
+                if (signal) signal.removeEventListener('abort', stop);
             }
         }
-        
-        // --- Real-time Funding Rate Table ---
-        function formatCountdown(ms) {
-            if (ms <= 0) return "00:00:00";
-            let seconds = Math.floor((ms / 1000) % 60).toString().padStart(2, '0');
-            let minutes = Math.floor((ms / (1000 * 60)) % 60).toString().padStart(2, '0');
-            let hours = Math.floor((ms / (1000 * 60 * 60))).toString().padStart(2, '0');
-            return `${hours}:${minutes}:${seconds}`;
-        }
 
-        function updateCountdownTimers() {
-            const now = Date.now();
-            $('#funding-rate-table-body tr').each(function() {
-                const nextTime = $(this).data('next-funding-time');
-                if (nextTime) {
-                    const remaining = nextTime - now;
-                    $(this).find('.countdown-timer').text(formatCountdown(remaining));
-                }
+        // --- Định dạng số ---
+        const MINUS = '\u2212', NONE = '\u2014';
+        const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+        const num = (v) => (v === null || v === undefined || v === '' ? NaN : Number(v));
+        const count = (n) => n.toLocaleString('en-US');
+        function fmtPct(v, dp) {
+            if (!isNum(v)) return NONE;
+            const s = Math.abs(v).toFixed(dp);
+            return (Number(s) === 0 ? '' : v > 0 ? '+' : MINUS) + s + '%';
+        }
+        const signClass = (v, dp) => (!isNum(v) || Number(Math.abs(v).toFixed(dp)) === 0 ? '' : v > 0 ? 'up' : 'down');
+        function fmtPrice(v, dp) {
+            if (!isNum(v)) return NONE;
+            let options;
+            if (dp !== undefined) options = { minimumFractionDigits: dp, maximumFractionDigits: dp };
+            else if (v >= 1000) options = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+            else if (v >= 1) options = { minimumFractionDigits: 2, maximumFractionDigits: 4 };
+            else options = { maximumSignificantDigits: 5 };
+            return v.toLocaleString('en-US', options);
+        }
+        const two = (n) => String(n).padStart(2, '0');
+        function fmtCountdown(ms) {
+            const s = Math.max(0, Math.floor(ms / 1000));
+            return `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
+        }
+        const fmtTime = (ms) => new Date(ms).toLocaleTimeString('vi-VN');
+        const fmtHour = (ms) => new Date(ms).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+
+        // --- Khớp coin trong danh mục với hợp đồng Binance ---
+        const MULT = /^(1000000|10000|1000|1M)(?=[A-Z])/;
+        const MULT_VALUE = { 1000000: 1e6, 10000: 1e4, 1000: 1e3, '1M': 1e6 };
+        const bare = (base) => base.replace(MULT, '');
+        const multOf = (base) => { const m = MULT.exec(base); return m ? MULT_VALUE[m[1]] : 1; };
+        const baseOf = (symbol) => symbol.replace(/USDT$/, '');
+        const normSym = (s) => { const t = s.trim().toUpperCase(); return t.replace(/\(.*\)$/, '') || t; };
+        const swapBase = (m) => { const x = /^(.+)_swap_usdt$/i.exec(m.symbol_pair || ''); return x ? x[1].toUpperCase().replace(/^XBT$/, 'BTC') : null; };
+
+        // Nhiều coin trùng mã, nên chỉ coi là khớp khi giá cũng lệch không quá 10%
+        function marketsMatch(markets, symbol, price) {
+            const base = baseOf(symbol), unit = price / multOf(base);
+            if (!(unit > 0)) return false;
+            return markets.some((m) => {
+                const b = swapBase(m);
+                return b && bare(b) === bare(base) && Math.abs(Number(m.price) / multOf(b) / unit - 1) <= 0.1;
             });
         }
-
-        async function fetchGlobalFundingRates() {
-            if ($('#funding-rate-table-body .loading-row').length === 0) {
-                 $('#funding-rate-table-body').html(`<tr class="loading-row"><td colspan="3" class="text-center p-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></td></tr>`);
+        // Mã của coin, cộng với mã mà phần lớn các sàn dùng (Gitcoin -> GTC)
+        function tickersOf(coin, markets) {
+            const out = new Set([normSym(coin.symbol)]), seen = new Map();
+            const bases = markets.map(swapBase).filter(Boolean).map(bare);
+            for (const b of bases) seen.set(b, (seen.get(b) || 0) + 1);
+            for (const [b, n] of seen) if (seen.size === 1 || (n >= 2 && n > bases.length * 0.6)) out.add(b);
+            return out;
+        }
+        function resolveContract(coin, markets, contracts) {
+            const want = normSym(coin.symbol), names = tickersOf(coin, markets);
+            for (const m of markets) {
+                const b = m.exchange_code === 'binance' && swapBase(m);
+                const c = b && contracts.get(`${b}USDT`);
+                if (c && c.kind !== 'other' && (names.has(bare(b)) || (want.length >= 3 && b.startsWith(want)))) return c;
             }
+            for (const prefix of ['', '1000', '10000', '1000000', '1M']) {
+                const c = contracts.get(`${prefix}${want}USDT`);
+                if (c && c.kind !== 'other' && marketsMatch(markets, c.symbol, c.price)) return c;
+            }
+            return null;
+        }
+
+        // Giá của chính coin này, tính cho 1 đơn vị. Vài coin (như Tether) trả về cả danh sách cặp của coin khác.
+        function quoteFromMarkets(coin, markets) {
+            const names = tickersOf(coin, markets);
+            const own = markets.filter((x) => { const b = swapBase(x); return b && names.has(bare(b)) && num(x.price) > 0; });
+            // Chỉ tin giá của các sàn có biểu đồ: vài sàn nhỏ trả giá cũ hoặc sai hàng chục lần
+            const m = TV_EXCHANGES.map(([code]) => own.find((x) => x.exchange_code === code)).find(Boolean);
+            return m ? { price: num(m.price) / multOf(swapBase(m)), chg: num(m.changerate), venue: m.name, pricedAt: Date.now() } : null;
+        }
+
+        // --- Danh mục coin ---
+        const catalogue = { coins: [], byTicker: new Map(), byCode: new Map(), at: 0, loading: false, failed: false, ready: null, settle: null, timer: 0 };
+        catalogue.ready = new Promise((resolve) => { catalogue.settle = resolve; });
+
+        function setCoins(coins) {
+            coins.forEach((coin, i) => { coin.rank = i; });
+            catalogue.coins = coins;
+            catalogue.byTicker = new Map();
+            catalogue.byCode = new Map();
+            for (const coin of coins) {
+                const ticker = normSym(coin.symbol), code = coin.code.toLowerCase();
+                if (!catalogue.byTicker.has(ticker)) catalogue.byTicker.set(ticker, []);
+                catalogue.byTicker.get(ticker).push(coin);
+                if (!catalogue.byCode.has(code)) catalogue.byCode.set(code, coin);
+            }
+            for (const c of market.all.values()) if (c.known) c.known = catalogue.byCode.get(c.known.code.toLowerCase()) || c.known;
+        }
+        function saveCoins() {
+            store.set(CACHE_KEY, JSON.stringify(catalogue.coins.map((c) => [c.code === c.name ? '' : c.code, c.name, c.symbol, c.logo])));
+            if (catalogue.at) store.set(CACHE_TIME_KEY, String(catalogue.at));
+        }
+        function readCachedCoins() {
+            const data = store.json(CACHE_KEY);
+            if (!Array.isArray(data) || !data.length) return false;
+            const compact = Array.isArray(data[0]);
+            const coins = compact
+                ? data.map((r) => ({ code: String(r[0] || r[1] || ''), name: String(r[1] || r[0] || ''), symbol: String(r[2] || ''), logo: String(r[3] || '') }))
+                : data.map((o) => ({ code: String(o.code || ''), name: String(o.displayName || o.code || ''), symbol: String(o.symbol || ''), logo: String(o.imageUrl || '').replace(IMAGE_BASE_URL, '') }));
+            const usable = coins.filter((c) => c.code && c.symbol);
+            if (!usable.length) return false;
+            catalogue.at = Number(store.get(CACHE_TIME_KEY)) || 0;
+            setCoins(usable);
+            if (!compact) saveCoins();
+            return true;
+        }
+        async function loadCatalogue(manual) {
+            if (catalogue.loading) return;
+            catalogue.loading = true;
+            catalogueStatus();
             try {
-                let data = await $.getJSON(API_BINANCE_PREMIUM_INDEX_URL);
-                let usdtPairs = data.filter(p => p.symbol.endsWith('USDT'));
-                usdtPairs.sort((a, b) => parseFloat(a.lastFundingRate) - parseFloat(b.lastFundingRate));
-                
-                $('#funding-rate-table-body').empty();
-                usdtPairs.forEach(item => {
-                    const symbolBase = item.symbol.replace('USDT', '');
-                    const coinInfo = cryptoData.find(c => c.symbol && c.symbol.toUpperCase() === symbolBase);
-                    const fundingRate = (parseFloat(item.lastFundingRate) * 100).toFixed(4);
-                    const rateClass = fundingRate >= 0 ? 'price-up' : 'price-down';
-
-                    const $row = $('<tr>').data('next-funding-time', item.nextFundingTime);
-                    let symbolCell;
-
-                    if(coinInfo){
-                        // Prepare data for the onclick attribute
-                        const code = coinInfo.code.replace(/'/g, "\\'"); // Escape single quotes
-                        const symbol = coinInfo.symbol.replace(/'/g, "\\'");
-                        const displayName = coinInfo.displayName.replace(/'/g, "\\'");
-                        
-                        symbolCell = $(`<td class="px-3 clickable-coin" onclick="fetchAndDisplayExchanges('${code}', '${symbol}', '${displayName}')">`).text(item.symbol);
-                    } else {
-                        symbolCell = $('<td class="px-3">').text(item.symbol);
-                    }
-                    
-                    $row.append(symbolCell);
-                    $row.append($('<td class="countdown-timer px-3">').text('--:--:--'));
-                    $row.append($(`<td class="text-end fw-bold px-3 ${rateClass}">`).text(`${fundingRate}%`));
-
-                    $('#funding-rate-table-body').append($row);
-                });
-                updateCountdownTimers();
+                const body = await getJSON(API_DATA_LIST_URL, { timeout: 30000, cache: manual ? 'reload' : undefined });
+                const coins = body.data
+                    .filter((item) => (item[0] || item[1]) && item[3] && item[4] === '1')
+                    .map((item) => ({ code: item[0] || item[1], name: item[1] || item[0], symbol: String(item[3]).trim(), logo: item[5] || '' }));
+                if (!coins.length) throw new Error('Danh mục trống');
+                catalogue.at = Date.now();
+                catalogue.failed = false;
+                setCoins(coins);
+                saveCoins();
+                catalogue.loading = false;
+                catalogueStatus(manual ? 'Dữ liệu đã được cập nhật thành công!' : '');
             } catch (error) {
-                console.error("Error fetching global funding rates:", error);
-                $('#funding-rate-table-body').html(`<tr><td colspan="3" class="text-center p-4 text-danger">Không thể tải dữ liệu funding rate.</td></tr>`);
+                console.error('Không thể lấy danh mục coin:', error);
+                catalogue.loading = false;
+                catalogue.failed = true;
+                catalogueStatus('Lỗi khi cập nhật dữ liệu.');
             }
+            catalogue.settle();
+            syncContracts();
+        }
+        function catalogueStatus(message) {
+            clearTimeout(catalogue.timer);
+            $id('refreshBtn').disabled = catalogue.loading;
+            const size = catalogue.coins.length;
+            const summary = size ? `Danh mục: ${count(size)} coin${catalogue.at ? `, lưu ngày ${new Date(catalogue.at).toLocaleDateString('vi-VN')}` : ''}` : '';
+            put($id('status-message'), catalogue.loading ? 'Đang tải dữ liệu mới...' : message || summary);
+            if (message && !catalogue.failed) catalogue.timer = setTimeout(() => put($id('status-message'), summary), 3000);
+        }
+
+        // --- Thị trường Binance ---
+        const REFRESH_MS = 60000, PRICE_MS = 10000, INFO_MS = 3600000, BLOCK_MS = 300000;
+        const market = {
+            all: new Map(),         // mọi cặp USDT trong premiumIndex
+            contracts: new Map(),   // chỉ các hợp đồng đang giao dịch
+            live: null, info: null, hours: null, nexts: [],
+            okAt: 0, tryAt: 0, infoAt: 0, zeroDone: 0, blockedUntil: 0,
+            loading: false, failed: false, tickersFailed: false, settled: false, ready: null, settle: null
+        };
+        market.ready = new Promise((resolve) => { market.settle = resolve; });
+
+        function noteBinanceError(error) {
+            console.error('Lỗi khi gọi Binance:', error);
+            if (error.status !== 429 && error.status !== 418) return;
+            market.blockedUntil = Date.now() + BLOCK_MS;
+            renderStatus();
+        }
+        const blocked = () => Date.now() < market.blockedUntil;
+
+        async function refreshMarket() {
+            if (market.loading || blocked()) return;
+            market.loading = true;
+            market.tryAt = Date.now();
+            renderStatus();
+            await Promise.all([loadFunding(), loadTickers()]);
+            market.loading = false;
+            renderStatus();
+        }
+        async function loadFunding() {
+            try {
+                const data = await getJSON(API_BINANCE_PREMIUM_INDEX_URL);
+                const seen = new Set();
+                for (const item of data) {
+                    if (!item.symbol.endsWith('USDT')) continue;
+                    seen.add(item.symbol);
+                    let c = market.all.get(item.symbol);
+                    if (!c) {
+                        c = { symbol: item.symbol, base: baseOf(item.symbol), last: NaN, chg: NaN, coin: null, known: null, rejected: false, ui: null, visible: false };
+                        market.all.set(item.symbol, c);
+                    }
+                    c.mark = num(item.markPrice);
+                    c.rate = num(item.lastFundingRate) * 100;
+                    c.next = Number(item.nextFundingTime) || 0;
+                    c.settle = num(item.estimatedSettlePrice);
+                }
+                for (const symbol of market.all.keys()) if (!seen.has(symbol)) market.all.delete(symbol);
+                market.okAt = Date.now();
+                market.failed = false;
+            } catch (error) {
+                noteBinanceError(error);
+                market.failed = true;
+            }
+            market.settle();
+            syncContracts();
+        }
+        async function loadTickers() {
+            try {
+                const data = await getJSON(API_BINANCE_TICKER_24H_URL);
+                market.live = new Map(data.filter((t) => t.symbol.endsWith('USDT')).map((t) => [t.symbol, t]));
+                market.tickersFailed = false;
+            } catch (error) {
+                noteBinanceError(error);
+                market.tickersFailed = true;
+            }
+            syncContracts();
+        }
+        async function loadInfo() {
+            market.infoAt = Date.now();
+            const retry = () => { market.infoAt = Date.now() - INFO_MS + REFRESH_MS; };
+            await Promise.all([
+                getJSON(API_BINANCE_EXCHANGE_INFO_URL, { timeout: 20000 }).then((data) => {
+                    market.info = new Map(data.symbols.map((s) => {
+                        const tick = (s.filters || []).find((f) => f.filterType === 'PRICE_FILTER');
+                        return [s.symbol, {
+                            trading: s.status === 'TRADING',
+                            kind: s.contractType === 'TRADIFI_PERPETUAL' ? 'other' : 'coin',
+                            under: s.underlyingType,
+                            dp: tick ? (tick.tickSize.replace(/0+$/, '').split('.')[1] || '').length : undefined
+                        }];
+                    }));
+                }).catch((error) => { noteBinanceError(error); retry(); }),
+                getJSON(API_BINANCE_FUNDING_INFO_URL).then((data) => {
+                    market.hours = new Map(data.map((s) => [s.symbol, Number(s.fundingIntervalHours) || NaN]));
+                }).catch((error) => { noteBinanceError(error); retry(); })
+            ]);
+            syncContracts();
+        }
+        function isLive(c) {
+            if (market.live) return market.live.has(c.symbol);
+            if (market.info) return Boolean(market.info.get(c.symbol)?.trading);
+            return c.settle > 0 && c.next > 0;
+        }
+
+        // Tính lại các hợp đồng sau mỗi lần có dữ liệu mới, rồi vẽ lại phần đã đổi
+        function syncContracts() {
+            const contracts = new Map(), nexts = new Set();
+            for (const c of market.all.values()) {
+                const t = market.live && market.live.get(c.symbol);
+                if (t && c.ticked !== t) { c.last = num(t.lastPrice); c.chg = num(t.priceChangePercent); c.ticked = t; c.pricedAt = Date.now(); }
+                if (!isLive(c)) continue;
+                const info = market.info && market.info.get(c.symbol);
+                c.kind = info ? info.kind : undefined;
+                c.under = info ? info.under : undefined;
+                c.dp = info ? info.dp : undefined;
+                c.hours = market.hours ? market.hours.get(c.symbol) : NaN;
+                c.rate8 = c.hours > 0 ? c.rate * 8 / c.hours : NaN;
+                c.price = isNum(c.last) ? c.last : c.mark;
+                c.coin = c.known || (c.rejected || c.kind === 'other' ? null : (catalogue.byTicker.get(bare(c.base)) || [])[0] || null);
+                if (c.next) nexts.add(c.next);
+                contracts.set(c.symbol, c);
+            }
+            market.contracts = contracts;
+            market.nexts = [...nexts];
+            for (const c of contracts.values()) updateRow(c);
+            renderFilter();
+            renderList(false);
+            refreshOpenCoin();
+        }
+
+        // --- Bảng funding ---
+        const listScroll = $id('listScroll'), tableBody = $id('funding-rate-table-body');
+        const view = { query: '', sort: { key: 'rate', dir: 1 }, rows: [], others: [], listY: 0, focusSearch: false };
+        const SORTS = {
+            pair: { first: 1, get: (c) => c.base },
+            price: { first: -1, get: (c) => c.price },
+            rate: { first: 1, get: (c) => c.rate },
+            rate8: { first: 1, get: (c) => c.rate8 },
+            next: { first: 1, get: (c) => c.next || NaN },
+            chg: { first: -1, get: (c) => c.chg }
+        };
+        const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+        function compareContracts(a, b) {
+            const { key, dir } = view.sort, x = SORTS[key].get(a), y = SORTS[key].get(b);
+            if (key === 'pair') return dir * byText(x, y);
+            if (!isNum(x) || !isNum(y)) return (!isNum(x) - !isNum(y)) || byText(a.symbol, b.symbol);
+            return dir * (x - y) || byText(a.symbol, b.symbol);
+        }
+
+        // Dòng nào đang nhìn thấy thì mới cập nhật đếm ngược mỗi giây
+        const rowWatcher = new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+                const c = market.all.get(entry.target.dataset.symbol);
+                if (!c) continue;
+                c.visible = entry.isIntersecting;
+                if (c.visible) paintCountdown(c, Date.now());
+            }
+        });
+
+        function makeRow(c) {
+            const ui = {
+                link: el('a', { className: 'pair', textContent: c.base, tabIndex: -1 }),
+                chgSub: el('b'), price: el('td', { className: 'c-price' }),
+                rate: el('span'), rateSub: el('span', { className: 'sub' }), rate8: el('td', { className: 'c-rate8' }),
+                time: el('span'), hours: el('span', { className: 'iv' }), hoursSub: el('span', { className: 'sub' }),
+                chg: el('td', { className: 'c-chg' })
+            };
+            ui.link.setAttribute('href', routeOf({ symbol: c.symbol }));
+            ui.rateCell = el('td', { className: 'c-rate' }, ui.rate, ui.rateSub);
+            ui.row = el('tr', {},
+                el('td', { className: 'c-pair' }, ui.link, el('span', { className: 'sub' }, '24h ', ui.chgSub)),
+                ui.price, ui.rateCell, ui.rate8,
+                el('td', { className: 'c-next' }, ui.time, ui.hours, ui.hoursSub),
+                ui.chg, el('td', { className: 'c-go' }, icon('right')));
+            ui.row.dataset.symbol = c.symbol;
+            c.ui = ui;
+            rowWatcher.observe(ui.row);
+        }
+        function updateRow(c) {
+            if (!c.ui) makeRow(c);
+            const ui = c.ui, rate = fmtPct(c.rate, 4), rate8 = fmtPct(c.rate8, 3), chg = fmtPct(c.chg, 2);
+            const hours = c.hours > 0 ? c.hours : 0;
+            put(ui.price, fmtPrice(c.price, c.dp));
+            put(ui.rate, rate);
+            setClass(ui.rateCell, `c-rate ${signClass(c.rate, 4)}`.trim());
+            put(ui.rate8, rate8);
+            setClass(ui.rate8, `c-rate8 ${signClass(c.rate8, 3)}`.trim());
+            put(ui.rateSub, hours ? `8h ${rate8}` : '');
+            put(ui.chg, chg);
+            setClass(ui.chg, `c-chg ${signClass(c.chg, 2)}`.trim());
+            put(ui.chgSub, chg);
+            setClass(ui.chgSub, signClass(c.chg, 2));
+            put(ui.hours, hours ? `${hours}h` : '');
+            put(ui.hoursSub, hours ? `mỗi ${hours}h` : '');
+            const label = `${c.symbol}, funding ${rate}`;
+            if (ui.link.getAttribute('aria-label') !== label) ui.link.setAttribute('aria-label', label);
+            paintCountdown(c, Date.now());
+        }
+        const countdownText = (next, now) => (!next ? NONE : next <= now ? 'Đang chốt' : fmtCountdown(next - now));
+        const paintCountdown = (c, now) => { if (c.ui) put(c.ui.time, countdownText(c.next, now)); };
+
+        // 0 = trùng mã hoặc trùng tên, 1 = đầu mã, 2 = đầu tên, 3 = có chứa, -1 = không khớp
+        function rankMatch(tickers, coin, query) {
+            const ticker = query.replace(/[\s/-]/g, ''), name = coin ? coin.name.toLowerCase() : '';
+            if ((ticker && tickers.includes(ticker)) || name === query) return 0;
+            if (ticker && tickers.some((t) => t.startsWith(ticker))) return 1;
+            if (name.startsWith(query)) return 2;
+            if (ticker && tickers.some((t) => t.includes(ticker))) return 3;
+            if (coin && (name.includes(query) || coin.symbol.toLowerCase().includes(query) || coin.code.toLowerCase().includes(query))) return 3;
+            return -1;
+        }
+        function findRows() {
+            const rows = [...market.contracts.values()].filter((c) => prefs.type === 'all' || !market.info || c.kind === prefs.type);
+            if (!view.query) return rows.sort(compareContracts);
+            const ranks = new Map();
+            for (const c of rows) {
+                const rank = rankMatch([c.base.toLowerCase(), bare(c.base).toLowerCase(), c.symbol.toLowerCase()], c.coin, view.query);
+                if (rank >= 0) ranks.set(c, rank);
+            }
+            return [...ranks.keys()].sort((a, b) => ranks.get(a) - ranks.get(b) || compareContracts(a, b));
+        }
+        function findOthers(rows) {
+            if (!view.query || prefs.type === 'other') return [];
+            // Mã trùng giữa nhiều coin nhỏ thì chưa chắc hợp đồng là của coin nào, nên vẫn liệt kê coin đó
+            const sure = (c) => c.known || (c.coin && (c.coin.rank < 500 || catalogue.byTicker.get(normSym(c.coin.symbol)).length === 1) ? c.coin : null);
+            const listed = new Set(rows.map((c) => sure(c)?.code)), found = [[], [], [], []];
+            for (const coin of catalogue.coins) {
+                if (listed.has(coin.code)) continue;
+                const rank = rankMatch([coin.symbol.toLowerCase()], coin, view.query);
+                if (rank >= 0) found[rank].push(coin);
+            }
+            return found.flat();
+        }
+
+        function canReorder() {
+            if (!wide.matches && document.body.dataset.view === 'coin') return false;
+            if ((wide.matches ? listScroll.scrollTop : scrollY) > 60) return false;
+            if (matchMedia('(hover: hover)').matches && listScroll.matches(':hover')) return false;
+            return !listScroll.querySelector(':focus-visible');
+        }
+        function scrollListTop() {
+            if (wide.matches) { listScroll.scrollTop = 0; return; }
+            if (document.body.dataset.view !== 'list') return;
+            const top = $id('calc').hidden ? 0 : $id('list').offsetTop;
+            if (scrollY > top) scrollTo(0, top);
+        }
+        function setRows(rows) {
+            const active = document.activeElement;
+            view.rows = rows;
+            tableBody.replaceChildren(...rows.map((c) => c.ui.row));
+            if (active && active !== document.activeElement && active.isConnected && listScroll.contains(active)) active.focus({ preventScroll: true });
+        }
+        function renderList(byUser) {
+            const rows = findRows();
+            const changed = rows.length !== view.rows.length || rows.some((c, i) => c !== view.rows[i]);
+            if (!market.all.size && !market.failed) {
+                // chưa có dữ liệu: giữ nguyên các dòng chờ
+            } else if (byUser || !market.settled || (changed && canReorder())) {
+                setRows(rows);
+                $id('reorderBtn').hidden = true;
+            } else if (changed) {
+                // Không đổi chỗ các dòng đang xem: chỉ bỏ dòng hết khớp và thêm dòng mới vào cuối
+                const keep = new Set(rows), old = new Set(view.rows);
+                const next = [...view.rows.filter((c) => keep.has(c)), ...rows.filter((c) => !old.has(c))];
+                if (next.length !== view.rows.length || next.some((c, i) => c !== view.rows[i])) setRows(next);
+                $id('reorderBtn').hidden = next.every((c, i) => c === rows[i]);
+            } else {
+                $id('reorderBtn').hidden = true;
+            }
+            renderOthers(rows);
+            renderEmpty(rows);
+            markOpenCoin();
+            renderStatus();
+            if (byUser) scrollListTop();
+        }
+        function renderOthers(rows) {
+            const all = findOthers(rows), shown = all.slice(0, MAX_RESULTS);
+            const waiting = !catalogue.coins.length;
+            const changed = shown.length !== view.others.length || shown.some((c, i) => c !== view.others[i]);
+            view.othersTotal = all.length;
+            if (changed) {
+                view.others = shown;
+                $id('otherList').replaceChildren(...shown.map((coin) => {
+                    const link = el('a', { className: 'other', tabIndex: -1 },
+                        logoNode(coin.logo && IMAGE_BASE_URL + coin.logo, coin.name),
+                        el('span', { className: 'other-name', textContent: coin.name }),
+                        el('span', { className: 'other-sym', textContent: coin.symbol }));
+                    link.setAttribute('href', routeOf({ code: coin.code.toLowerCase() }));
+                    link.dataset.code = coin.code.toLowerCase();
+                    return el('li', {}, link);
+                }));
+            }
+            const note = $id('othersNote');
+            note.replaceChildren();
+            if (waiting && catalogue.failed && !catalogue.loading) {
+                note.append('Không tải được danh mục coin nên chưa tìm được theo tên. ', el('button', { type: 'button', className: 'link-btn', textContent: 'Thử lại', onclick: () => loadCatalogue(true) }));
+            } else if (waiting) {
+                note.textContent = 'Đang tải danh mục coin…';
+            } else if (all.length > MAX_RESULTS) {
+                note.textContent = `Hiển thị ${MAX_RESULTS} kết quả đầu. Gõ thêm để thu hẹp.`;
+            }
+            $id('others').hidden = !view.query || prefs.type === 'other' || !(shown.length || waiting);
+        }
+        function renderEmpty(rows) {
+            const loading = !market.all.size && !market.failed;
+            const unfilter = () => { $id('typeFilter').value = 'all'; $id('typeFilter').dispatchEvent(new Event('change')); };
+            let text = '', button = '', action = null;
+            if (!market.all.size && market.failed) {
+                text = 'Không tải được funding từ Binance. Kiểm tra mạng rồi thử lại, một số mạng chặn Binance.';
+                if (!blocked()) { button = 'Thử lại'; action = refreshMarket; }
+            } else if (!loading && !rows.length && view.query && prefs.type !== 'all' && !view.others.length) {
+                text = `Không có kết quả cho “${$id('searchInput').value.trim()}” trong loại đang lọc.`;
+                button = 'Bỏ lọc';
+                action = unfilter;
+            } else if (!loading && !rows.length && view.query) {
+                if (!view.others.length && catalogue.coins.length) text = `Không tìm thấy “${$id('searchInput').value.trim()}”. Thử gõ mã ngắn hơn hoặc tải lại danh mục.`;
+            } else if (!loading && !rows.length) {
+                text = 'Không có cặp nào khớp bộ lọc.';
+                button = 'Bỏ lọc';
+                action = unfilter;
+            }
+            if (text && action === refreshMarket && $id('listEmptyText').textContent !== text) say(text);
+            put($id('listEmptyText'), text);
+            $id('listEmpty').hidden = !text;
+            $id('listEmptyBtn').hidden = !button;
+            $id('listEmptyBtn').textContent = button;
+            $id('listEmptyBtn').onclick = action;
+            $id('fundingTable').hidden = !loading && !view.rows.length;
+        }
+        function renderStatus() {
+            const box = $id('listStatus'), text = $id('listStatusText');
+            let message, warn = false;
+            if (blocked()) {
+                message = 'Binance đang giới hạn lượt tải. Trang tự thử lại sau 5 phút.';
+                warn = true;
+            } else if (!market.all.size) {
+                message = market.failed && !market.loading ? '' : 'Đang tải funding từ Binance…';
+            } else if (market.failed) {
+                message = `Chưa cập nhật được. Số liệu lúc ${fmtTime(market.okAt)}.`;
+                warn = true;
+            } else if (market.tickersFailed) {
+                message = 'Giá và 24h chưa cập nhật được.';
+                warn = true;
+            } else if (view.query) {
+                message = `${count(view.rows.length)} cặp khớp, ${count(view.othersTotal || 0)} coin khác`;
+            } else {
+                message = `${count(view.rows.length)} cặp, cập nhật lúc ${fmtTime(market.okAt)}`;
+            }
+            if (text.textContent !== message || box.classList.contains('warn') !== warn) {
+                text.replaceChildren(...(warn ? [icon('alert'), message] : [message]));
+                box.classList.toggle('warn', warn);
+                if (warn) say(message);
+            }
+            $id('listEmptyBtn').disabled = market.loading && !market.all.size;
+            $id('listRetry').hidden = !(warn && !blocked()) || market.loading;
+            const hidden = market.live ? market.all.size - market.contracts.size : 0;
+            $id('hiddenNote').hidden = hidden <= 0;
+            put($id('hiddenNote'), `Đã ẩn ${count(hidden)} hợp đồng ngừng giao dịch.`);
+        }
+        function renderFilter() {
+            const select = $id('typeFilter');
+            select.disabled = !market.info;
+            if (!market.info) return;
+            const total = { all: market.contracts.size, coin: 0, other: 0 };
+            for (const c of market.contracts.values()) if (c.kind) total[c.kind]++;
+            const names = { all: 'Tất cả loại', coin: 'Coin', other: 'Cổ phiếu, hàng hóa' };
+            for (const option of select.options) put(option, `${names[option.value]} (${count(total[option.value])})`);
+        }
+        function renderSort() {
+            const { key, dir } = view.sort;
+            for (const button of document.querySelectorAll('#fundingTable [data-sort]')) {
+                const th = button.closest('th');
+                if (button.dataset.sort === key) th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+                else th.removeAttribute('aria-sort');
+            }
+            $id('sortSelect').value = `${key}:${dir}`;
+        }
+        function logoNode(url, name) {
+            const letter = () => el('span', { className: 'logo', textContent: (name || '?').trim().charAt(0).toUpperCase() });
+            if (!/^https:\/\//.test(url || '')) return letter();
+            const img = el('img', { className: 'logo', alt: '', loading: 'lazy', width: 24, height: 24 });
+            img.addEventListener('error', () => img.replaceWith(letter()), { once: true });
+            img.src = url;
+            return img;
+        }
+
+        // --- Đường dẫn: #/BTCUSDT cho hợp đồng, #/coin/{code} cho coin trong danh mục ---
+        const routeOf = (t) => (t.symbol ? `#/${encodeURIComponent(t.symbol)}` : `#/coin/${encodeURIComponent(t.code)}`);
+        const keyOf = (t) => t.symbol || `coin/${t.code}`;
+        function parseRoute(hash) {
+            const m = /^#\/(coin\/)?(.+)$/.exec(hash);
+            if (!m) return null;
+            try {
+                const value = decodeURIComponent(m[2]);
+                return m[1] ? { code: value.toLowerCase() } : { symbol: value.toUpperCase() };
+            } catch { return null; }
+        }
+
+        // --- Mở một coin ---
+        let coin = null;        // coin đang mở
+        let token = 0, control = null, openTimer = 0;
+        const paneVisible = () => wide.matches || document.body.dataset.view === 'coin';
+
+        function openTarget(target, { mode = 'replace', delay = 0, focus = false, named = true } = {}) {
+            const key = keyOf(target), entering = !wide.matches && document.body.dataset.view === 'list';
+            // Giữ phím mũi tên: chỉ ghi địa chỉ khi dừng lại, vì trình duyệt giới hạn số lần ghi
+            const late = mode !== 'none' && delay > 0 && wide.matches && (!coin || coin.key !== key);
+            if (mode !== 'none' && !late) writeRoute(target, mode === 'push' && entering);
+            if (entering) {
+                view.listY = scrollY;
+                document.body.dataset.view = 'coin';
+                scrollTo(0, $id('calc').hidden ? 0 : $id('coin').offsetTop);
+            }
+            if (!coin || coin.key !== key) {
+                const mine = ++token;
+                if (control) control.abort();
+                control = new AbortController();
+                clearTimeout(openTimer);
+                tvUnmount();
+                coin = {
+                    key, symbol: target.symbol || '', code: target.code || '', state: 'loading', message: '', name: '',
+                    entry: null, quote: null, coin: null, markets: null, chart: undefined, chartEmpty: '',
+                    priceAt: 0, priceFailed: false, unsure: false, noCatalogue: false, next: 0, signal: control.signal, fresh: () => mine === token
+                };
+                if (coin.symbol) coin.entry = market.contracts.get(coin.symbol) || null;
+                else coin.coin = catalogue.byCode.get(coin.code) || null;
+                const opened = coin;
+                paintCoin();
+                resetSections();
+                if (wide.matches) $id('coin').scrollTop = 0;
+                openTimer = setTimeout(() => { if (late) writeRoute(target, false); loadCoin(opened); }, delay);
+            } else {
+                syncChart();
+            }
+            coin.named = coin.named || named;
+            paintTitle();
+            markOpenCoin();
+            if (focus) $id('coinTitle').focus({ preventScroll: true });
+        }
+        function writeRoute(target, push) {
+            try {
+                if (push) history.pushState({ coin: true }, '', routeOf(target));
+                else history.replaceState(history.state, '', routeOf(target));
+            } catch (error) { console.warn('Không ghi được địa chỉ:', error); }
+        }
+        async function loadCoin(c) {
+            // Biểu đồ chỉ cần mã hợp đồng, không phải chờ Binance
+            if (c.symbol && contractState(c.symbol) === 'contract') { setContractChart(c); syncChart(); }
+            await market.ready;
+            if (!c.fresh()) return;
+            if (c.symbol) showContract(c);
+            else await findContract(c);
+        }
+
+        // Hợp đồng Binance
+        function contractState(symbol) {
+            const entry = market.all.get(symbol);
+            if (!entry) return market.all.size ? 'missing' : 'contract';
+            return isLive(entry) ? 'contract' : 'gone';
+        }
+        function setContractChart(c) {
+            c.chart = /^[A-Z0-9]+USDT$/.test(c.symbol) ? { exchange: 'BINANCE', ticker: `${c.symbol}.P` } : null;
+            c.chartEmpty = 'TradingView không có biểu đồ cho mã này. Bạn có thể xem trên Binance.';
+        }
+        function showContract(c) {
+            c.state = contractState(c.symbol);
+            c.entry = market.contracts.get(c.symbol) || null;
+            if (c.state !== 'contract') {
+                c.message = c.state === 'gone' ? `Hợp đồng ${c.symbol} đã ngừng giao dịch trên Binance.` : `Không tìm thấy hợp đồng ${c.symbol} trên Binance Futures.`;
+                c.chart = undefined;
+                tvUnmount();
+                paintCoin();
+                resetSections();
+                say(c.message);
+                return;
+            }
+            setContractChart(c);
+            c.next = c.entry ? c.entry.next : 0;
+            paintCoin();
+            syncChart();
+            showGemini(c, c.symbol);
+            c.priceDone = loadPrice(c);
+            loadHistory(c);
+            loadExchanges(c);
+        }
+        // Coin trong danh mục: tìm hợp đồng Binance tương ứng
+        async function findContract(c) {
+            await catalogue.ready;
+            if (!c.fresh()) return;
+            c.coin = catalogue.byCode.get(c.code) || null;
+            if (!c.coin) {
+                c.state = 'missing';
+                c.noCatalogue = !catalogue.coins.length;
+                c.message = catalogue.coins.length ? `Không tìm thấy coin “${c.code}” trong danh mục.` : 'Không tải được danh mục coin nên chưa mở được coin này.';
+                paintCoin();
+                resetSections();
+                return;
+            }
+            c.name = c.coin.name;
+            paintCoin();
+            paintTitle();
+            let markets = null;
+            try {
+                markets = await fetchMarkets(c.coin.code, c.signal);
+            } catch (error) {
+                if (c.fresh()) console.error('Lỗi khi lấy dữ liệu sàn:', error);
+            }
+            if (!c.fresh()) return;
+            const entry = resolveContract(c.coin, markets || [], market.contracts);
+            if (entry) {
+                const inOthers = $id('others').contains(document.activeElement);
+                entry.known = entry.coin = c.coin;
+                if (location.hash === routeOf({ code: c.code })) writeRoute({ symbol: entry.symbol }, false);
+                Object.assign(c, { key: entry.symbol, symbol: entry.symbol, code: '', markets, unsure: false });
+                showContract(c);
+                paintTitle();
+                renderList(false);      // coin vừa chuyển từ "Coin khác" lên bảng
+                const link = inOthers && openLink();
+                if (link) link.focus({ preventScroll: true });
+                return;
+            }
+            let chart = markets && tvFromMarkets(c.coin, markets), quote = markets && quoteFromMarkets(c.coin, markets);
+            if (markets && (!chart || !quote)) {
+                const spot = await fetchSpot(c.coin, c.signal);
+                if (!c.fresh()) return;
+                chart = chart || spot.chart;
+                quote = quote || spot.quote;
+            }
+            c.state = 'coin';
+            c.priceAt = Date.now();
+            c.unsure = !market.all.size || !markets;
+            c.message = !market.all.size ? 'Không tải được dữ liệu Binance nên chưa biết coin này có hợp đồng hay không.'
+                : !markets ? 'Không tải được danh sách sàn nên chưa biết coin này có hợp đồng Binance hay không.'
+                : 'Không tìm thấy hợp đồng USDT trên Binance ứng với coin này.';
+            c.markets = markets;
+            c.quote = quote;
+            c.chart = chart || null;
+            c.chartEmpty = markets ? 'Chưa có biểu đồ TradingView cho coin này.' : 'Không tải được danh sách sàn nên chưa hiện được biểu đồ.';
+            paintCoin();
+            syncChart();
+            // Không gửi cho Gemini dữ liệu của coin khác trùng mã
+            const symbol = `${c.coin.symbol.toUpperCase()}USDT`, shared = (catalogue.byTicker.get(normSym(c.coin.symbol)) || []).length > 1;
+            showGemini(c, market.contracts.has(symbol) || (c.unsure && shared) ? null : symbol);
+            if (markets) renderExchanges(c);
+            else sectionError('exchange-list-section', 'Không thể tải dữ liệu sàn.', () => { resetSections(); findContract(c); });
+        }
+        // Gọi sau mỗi lần có dữ liệu thị trường mới
+        function refreshOpenCoin() {
+            if (!coin || coin.state === 'loading') { if (coin) paintCoin(); return; }
+            if (coin.state === 'missing' && coin.code && catalogue.coins.length && (coin.noCatalogue || catalogue.byCode.has(coin.code))) {
+                coin.state = 'loading';
+                findContract(coin);
+                return;
+            }
+            if (coin.unsure && market.all.size) { coin.unsure = false; findContract(coin); return; }
+            if (coin.symbol && contractState(coin.symbol) !== coin.state) { showContract(coin); return; }
+            if (coin.symbol) coin.entry = market.contracts.get(coin.symbol) || null;
+            paintCoin();
+            if (coin.entry && coin.entry.next > coin.next) {        // vừa qua một kỳ funding
+                const c = coin;
+                // Binance có khi mất tới 40 giây mới công bố kỳ vừa chốt
+                if (c.next) for (const wait of [3000, 60000]) setTimeout(() => { if (c.fresh()) loadHistory(c, true); }, wait);
+                c.next = c.entry.next;
+            }
+        }
+
+        const priceOf = (c) => c.entry || c.quote || { price: NaN, chg: NaN };
+        function paintCoin() {
+            const c = coin, alive = c.state === 'contract' || c.state === 'loading' || c.state === 'coin';
+            const base = c.symbol ? baseOf(c.symbol) : c.coin ? c.coin.symbol : '';
+            put($id('coinTitle'), c.symbol ? (c.symbol.endsWith('USDT') ? `${base}/USDT` : c.symbol) : base || 'Coin');
+            put($id('coinName'), c.name);
+            put($id('coinNameNarrow'), c.name);
+
+            const now = priceOf(c), price = $id('priceNow'), change = $id('priceChange');
+            const known = alive && now.price > 0;
+            if (known) put(price, fmtPrice(now.price, now.dp));
+            else if (c.state === 'loading' || (c.state === 'contract' && !c.priceFailed)) { if (!price.querySelector('.sk')) price.replaceChildren(skeleton(72)); }
+            else put(price, c.state === 'contract' ? 'Không tải được giá Binance' : c.state !== 'coin' ? '' : c.markets ? 'Chưa có giá.' : 'Chưa tải được giá.');
+            put(change, known ? (now.venue ? `${fmtPct(now.chg, 2)} trên ${now.venue}` : fmtPct(now.chg, 2)) : '');
+            setClass(change, known ? signClass(now.chg, 2) : '');
+
+            paintFunding(c);
+            paintStale(c);
+            const mult = c.symbol && alive ? multOf(base) : 1;
+            $id('coinUnit').hidden = mult === 1;
+            put($id('coinUnit'), `Giá tính cho ${count(mult)} ${bare(base)}.`);
+
+            $id('chart').hidden = !alive;
+            $id('geminiSlot').hidden = !alive;
+            $id('coinData').hidden = !alive;
+            $id('historical-funding-section').hidden = c.state === 'coin';
+            const link = $id('binanceLink');
+            link.hidden = !(c.state === 'contract');
+            if (c.symbol) link.href = `https://www.binance.com/vi/futures/${encodeURIComponent(c.symbol)}`;
+
+            const use = $id('useCoinPrice');
+            use.hidden = !known;
+            put(use, known ? `Dùng giá ${base}: ${fmtPrice(now.price, now.dp)}` : '');
+        }
+        function paintFunding(c) {
+            const box = $id('coinFunding'), e = c.entry;
+            if (c.state === 'missing' || c.state === 'gone' || c.state === 'coin') { put(box, c.message); return; }
+            if (!e) {
+                if (c.state === 'contract' && market.failed) put(box, 'Không tải được thông tin funding hiện tại.');
+                else if (!box.querySelector('.sk')) box.replaceChildren(skeleton(260));
+                return;
+            }
+            const rate = fmtPct(e.rate, 4), tone = signClass(e.rate, 4), hours = e.hours > 0 ? e.hours : 0;
+            const parts = ['Funding ', el('b', { className: tone, textContent: rate })];
+            if (hours) parts.push(` mỗi ${hours}h`);
+            if (hours && hours !== 8) parts.push(', tương đương ', el('b', { className: signClass(e.rate8, 3), textContent: fmtPct(e.rate8, 3) }), ' mỗi 8h');
+            parts.push(isNum(e.rate) ? (tone === 'up' ? '. Long trả phí cho Short. ' : tone === 'down' ? '. Short trả phí cho Long. ' : '. Kỳ này không bên nào trả phí. ') : '. ');
+            if (e.next) parts.push(e.next <= Date.now() ? 'Đang chốt.' : `Chốt sau ${fmtCountdown(e.next - Date.now())}, lúc ${fmtHour(e.next)}.`);
+            const text = parts.map((p) => (typeof p === 'string' ? p : p.textContent)).join('');
+            if (box.textContent !== text) box.replaceChildren(...parts);
+        }
+        function paintStale(c) {
+            const now = priceOf(c), at = now.pricedAt || 0;
+            const late = c.state === 'contract' ? Date.now() - at > 30000 && (c.priceFailed || blocked()) : c.state === 'coin' && Date.now() - at > 120000 && c.priceFailed;
+            const stale = late && now.price > 0 && at > 0;
+            $id('priceStale').hidden = !stale;
+            if (stale) put($id('priceStale'), `Chưa cập nhật được. Giá lúc ${fmtHour(at)}.`);
+        }
+        function paintTitle() {
+            document.title = coin && coin.named && paneVisible() ? `${$id('coinTitle').textContent} - ${PAGE_TITLE}` : PAGE_TITLE;
+        }
+
+        async function loadPrice(c) {
+            c.priceAt = Date.now();
+            try {
+                const t = await getJSON(`${API_BINANCE_TICKER_24H_URL}?symbol=${encodeURIComponent(c.symbol)}`, { signal: c.signal });
+                if (!c.fresh()) return;
+                c.priceFailed = false;
+                const price = num(t.lastPrice), chg = num(t.priceChangePercent);
+                if (c.entry) {
+                    Object.assign(c.entry, { last: price, price, chg, pricedAt: Date.now() });
+                    updateRow(c.entry);
+                } else {
+                    c.quote = { price, chg, pricedAt: Date.now() };
+                }
+            } catch (error) {
+                if (!c.fresh()) return;
+                noteBinanceError(error);
+                c.priceFailed = true;
+            }
+            paintCoin();
+        }
+
+        // Coin không có hợp đồng Binance: giá và bảng sàn được tải lại mỗi phút
+        async function refreshCoinMarkets(c) {
+            c.priceAt = Date.now();
+            try {
+                const markets = await fetchMarkets(c.coin.code, c.signal);
+                const quote = quoteFromMarkets(c.coin, markets) || (await fetchSpot(c.coin, c.signal)).quote;
+                if (!c.fresh() || c.state !== 'coin') return;
+                c.markets = markets;
+                c.priceFailed = !quote;
+                if (quote) c.quote = quote;
+                paintCoin();
+                renderExchanges(c);
+            } catch (error) {
+                if (!c.fresh()) return;
+                console.error('Lỗi khi lấy dữ liệu sàn:', error);
+                c.priceFailed = true;
+                paintStale(c);
+            }
+        }
+
+        // --- Các phần dữ liệu bên dưới biểu đồ ---
+        const sectionBody = (id) => $id(id).querySelector('.body');
+        function resetSections() {
+            tvUnmount();
+            put($id('histTitle'), 'Funding 10 kỳ gần nhất');
+            put($id('exTitle'), 'Sàn futures');
+            sectionBody('historical-funding-section').replaceChildren(skeletonTable(10));
+            sectionBody('exchange-list-section').replaceChildren(skeletonTable(6));
+            $id('geminiSlot').replaceChildren();
+            for (const id of ['tvBox', 'tvCaption', 'tvIntervalWrap']) $id(id).hidden = false;
+            $id('tvLoading').textContent = 'Đang tải biểu đồ…';
+            $id('tvName').textContent = 'Biểu đồ';
+            $id('tvLink').removeAttribute('href');
+            $id('tvExchange').textContent = '';
+        }
+        const skeletonTable = (rows) => el('table', { className: 'data' }, el('tbody', {},
+            ...Array.from({ length: rows }, () => el('tr', {}, el('td', {}, skeleton(120)), el('td', { className: 'n' }, skeleton(56))))));
+        const sectionText = (id, text) => sectionBody(id).replaceChildren(el('p', { className: 'muted', textContent: text }));
+        function sectionError(id, text, retry) {
+            sectionBody(id).replaceChildren(
+                el('p', { className: 'down', textContent: text }),
+                el('button', { type: 'button', className: 'link-btn', textContent: 'Thử lại', onclick: retry }));
+        }
+        function dataTable(heads, rows) {
+            return el('table', { className: 'data' },
+                el('thead', {}, el('tr', {}, ...heads.map(([text, name]) => { const th = el('th', { textContent: text, className: name || '' }); th.scope = 'col'; return th; }))),
+                el('tbody', {}, ...rows));
+        }
+
+        async function loadHistory(c, quiet) {
+            const id = 'historical-funding-section';
+            if (!quiet) sectionBody(id).replaceChildren(skeletonTable(10));
+            try {
+                const data = await getJSON(`${API_BINANCE_FUNDING_RATE_URL}?symbol=${encodeURIComponent(c.symbol)}&limit=10`, { signal: c.signal });
+                if (!c.fresh()) return;
+                if (!data.length) { sectionText(id, 'Hợp đồng mới, chưa có kỳ funding nào.'); return; }
+                put($id('histTitle'), `Funding ${data.length} kỳ gần nhất`);
+                const rows = data.sort((a, b) => b.fundingTime - a.fundingTime).map((item) => {
+                    const rate = num(item.fundingRate) * 100;
+                    return el('tr', {}, el('td', { textContent: new Date(item.fundingTime).toLocaleString('vi-VN') }), el('td', { className: `n ${signClass(rate, 4)}`.trim(), textContent: fmtPct(rate, 4) }));
+                });
+                sectionBody(id).replaceChildren(dataTable([['Thời gian'], ['Tỷ lệ', 'n']], rows));
+            } catch (error) {
+                if (!c.fresh()) return;
+                noteBinanceError(error);
+                if (!quiet) sectionError(id, 'Không thể tải lịch sử funding rate.', () => loadHistory(c));
+            }
+        }
+
+        // type 1 = futures, 0 = spot
+        async function fetchMarkets(code, signal, type = 1) {
+            const body = await getJSON(`${API_MARKET_TICKER_URL}&tickertype=${type}&code=${encodeURIComponent(code.toLowerCase())}`, { signal });
+            const markets = body.data && Array.isArray(body.data.markets) ? body.data.markets : [];
+            return markets.filter((m) => m && String(m.pair2).toUpperCase() === 'USDT');
+        }
+        // Coin không có futures: lấy biểu đồ và giá từ cặp spot USDT
+        async function fetchSpot(item, signal) {
+            const ticker = normSym(item.symbol), none = { chart: null, quote: null };
+            if (!/^[A-Z0-9]{1,30}$/.test(ticker)) return none;
+            try {
+                const rows = (await fetchMarkets(item.code, signal, 0)).filter((m) => String(m.symbol_pair).toUpperCase() === `${ticker}_USDT` && num(m.price) > 0);
+                for (const [code, exchange] of TV_EXCHANGES) {
+                    const m = rows.find((x) => x.exchange_code === code);
+                    if (m) return { chart: { exchange, ticker: `${ticker}USDT`, spot: true }, quote: { price: num(m.price), chg: num(m.changerate), venue: `${m.name} spot`, pricedAt: Date.now() } };
+                }
+                return rows.length ? { chart: null, quote: { price: num(rows[0].price), chg: num(rows[0].changerate), venue: `${rows[0].name} spot`, pricedAt: Date.now() } } : none;
+            } catch (error) {
+                if (!signal.aborted) console.error('Lỗi khi lấy giá spot:', error);
+                return none;
+            }
+        }
+        async function loadExchanges(c) {
+            const id = 'exchange-list-section', retry = () => loadExchanges(c);
+            if (c.markets) { renderExchanges(c); return; }
+            sectionBody(id).replaceChildren(skeletonTable(6));
+            await catalogue.ready;
+            if (!c.fresh()) return;
+            if (!catalogue.coins.length) {
+                sectionError(id, 'Không tải được danh mục coin nên chưa tìm được danh sách sàn.', async () => { sectionBody(id).replaceChildren(skeletonTable(6)); await loadCatalogue(true); if (c.fresh()) loadExchanges(c); });
+                return;
+            }
+            if (!(priceOf(c).price > 0)) await c.priceDone;
+            if (!c.fresh()) return;
+            const entry = c.entry, base = baseOf(c.symbol);
+            if (entry && entry.kind === 'other') { sectionText(id, 'Danh sách sàn chỉ có cho coin, không có cho hợp đồng cổ phiếu, hàng hóa.'); return; }
+            const same = entry && entry.under && entry.under !== 'COIN' ? [] : [...(catalogue.byTicker.get(bare(base)) || []), ...(catalogue.byTicker.get(base) || [])];
+            const candidates = [...new Set([...(entry && entry.known ? [entry.known] : []), ...same])].slice(0, 3);
+            const answers = await Promise.all(candidates.map((item) => fetchMarkets(item.code, c.signal).then((markets) => ({ item, markets }), (error) => ({ error }))));
+            if (!c.fresh()) return;
+            const matched = answers.filter((a) => a.markets && marketsMatch(a.markets, c.symbol, priceOf(c).price));
+            if (matched.length) {
+                // Nguồn dữ liệu đôi khi chia các sàn của một hợp đồng cho nhiều coin trùng mã: gộp lại
+                const seen = new Set(), named = /^\[fake\]/i.test(matched[0].item.name) ? null : matched[0];
+                c.markets = matched.flatMap((a) => a.markets).filter((m) => { const k = `${m.exchange_code}|${m.symbol_pair}`; return !seen.has(k) && seen.add(k); });
+                if (named) {
+                    Object.assign(c, { coin: named.item, name: named.item.name });
+                    if (entry) entry.known = named.item;
+                }
+                paintCoin();
+                renderExchanges(c);
+                return;
+            }
+            const errors = answers.filter((a) => a.error);
+            for (const a of errors) console.error('Lỗi khi lấy dữ liệu sàn:', a.error);
+            if (errors.length || !(priceOf(c).price > 0)) { sectionError(id, 'Không thể tải dữ liệu sàn.', retry); return; }
+            if (entry) entry.rejected = true;
+            sectionText(id, 'Chưa tìm được danh sách sàn khớp với hợp đồng này.');
+        }
+        const TERMS = { swap: 'vĩnh cửu', cw: 'tuần này', nw: 'tuần sau', cm: 'tháng này', nm: 'tháng sau', cq: 'quý này', nq: 'quý sau' };
+        function renderExchanges(c) {
+            const id = 'exchange-list-section', markets = c.markets, FIRST = 10;
+            const old = sectionBody(id).querySelector('[aria-expanded]'), expanded = Boolean(old) && old.getAttribute('aria-expanded') === 'true', focused = Boolean(old) && old === document.activeElement;
+            if (!markets.length) { sectionText(id, 'Không tìm thấy sàn giao dịch Futures nào có cặp USDT.'); return; }
+            put($id('exTitle'), `Sàn futures (${count(markets.length)})`);
+            const rows = markets.map((m, i) => {
+                const pair = /^(.+)_([a-z]+)_usdt$/i.exec(m.symbol_pair || ''), chg = num(m.changerate);
+                const term = pair ? TERMS[pair[2].toLowerCase()] : '';
+                const row = el('tr', {},
+                    el('td', {}, el('span', { className: 'ex' }, logoNode(m.logo, m.name), String(m.name || NONE))),
+                    el('td', {}, ...(pair ? [pair[1].toUpperCase(), el('wbr'), '/USDT'] : [NONE]), ...(term ? [' ', el('span', { className: 'muted', textContent: term })] : [])),
+                    el('td', { className: 'n', textContent: num(m.price) > 0 ? fmtPrice(num(m.price)) : NONE }),
+                    el('td', { className: `n ${signClass(chg, 2)}`.trim(), textContent: fmtPct(chg, 2) }));
+                row.hidden = i >= FIRST;
+                return row;
+            });
+            sectionBody(id).replaceChildren(dataTable([['Sàn'], ['Hợp đồng'], ['Giá', 'n'], ['24h', 'n']], rows));
+            if (rows.length > FIRST) {
+                const more = el('button', { type: 'button', className: 'link-btn', textContent: `Xem cả ${rows.length} dòng` });
+                more.setAttribute('aria-expanded', 'false');
+                more.addEventListener('click', () => {
+                    const open = more.getAttribute('aria-expanded') !== 'true';
+                    rows.forEach((row, i) => { row.hidden = !open && i >= FIRST; });
+                    more.setAttribute('aria-expanded', String(open));
+                    more.textContent = open ? 'Thu gọn' : `Xem cả ${rows.length} dòng`;
+                });
+                sectionBody(id).append(more);
+                if (expanded) more.click();
+                if (focused) more.focus({ preventScroll: true });
+            }
+        }
+
+        // --- Biểu đồ TradingView ---
+        // Nhúng bằng iframe khác nguồn gốc. KHÔNG dùng thẻ <script> của TradingView: script chạy trong trang này đọc được Gemini API key.
+        const TV_ORIGIN = 'https://www.tradingview-widget.com';
+        const TV_EXCHANGES = [['binance', 'BINANCE'], ['bybit', 'BYBIT'], ['okex', 'OKX'], ['bitget', 'BITGET'], ['gate-io', 'GATE'], ['mexc', 'MEXC'], ['kucoin', 'KUCOIN'], ['huobipro', 'HTX']];
+        const tv = { frame: null, timer: 0, key: '' };
+
+        function tvFromMarkets(item, markets) {
+            const names = tickersOf(item, markets);
+            for (const [code, exchange] of TV_EXCHANGES) {
+                for (const m of markets) {
+                    const base = m.exchange_code === code && swapBase(m);
+                    if (base && /^[A-Z0-9]{1,30}$/.test(base) && names.has(bare(base))) return { exchange, ticker: `${base}USDT.P` };
+                }
+            }
+            return null;
+        }
+        function tvUrl(chart, interval) {
+            const url = new URL('/embed-widget/advanced-chart/', TV_ORIGIN);
+            url.searchParams.set('locale', 'vi_VN');
+            url.hash = encodeURIComponent(JSON.stringify({
+                symbol: `${chart.exchange}:${chart.ticker}`, interval, timezone: 'Asia/Ho_Chi_Minh',
+                theme: 'dark', style: '1', autosize: true, width: '100%', height: '100%',
+                backgroundColor: '#141312', gridColor: 'rgba(242, 239, 233, 0.06)',
+                allow_symbol_change: false, hide_side_toolbar: true, save_image: false,
+                support_host: 'https://www.tradingview.com',
+                utm_source: location.hostname, utm_medium: 'widget_new', utm_campaign: 'advanced-chart',
+                'page-uri': location.host + location.pathname
+            }));
+            return url.href;
+        }
+        function tvPageUrl(chart) {
+            const url = new URL(`https://www.tradingview.com/symbols/${chart.ticker}/`);
+            url.search = new URLSearchParams({ exchange: chart.exchange, utm_source: location.hostname, utm_medium: 'widget_new', utm_campaign: 'advanced-chart' });
+            return url.href;
+        }
+        function tvNote(text) {
+            const note = $id('tvNote');
+            note.replaceChildren(...(text ? [icon('alert'), el('span', { textContent: text })] : []));
+            note.hidden = !text;
+        }
+        function tvUnmount() {
+            clearTimeout(tv.timer);
+            if (tv.frame) tv.frame.remove();
+            tv.frame = null;
+            tv.key = '';
+            tvNote('');
+        }
+        function tvMount(chart, interval, emptyText) {
+            tvUnmount();
+            for (const id of ['tvBox', 'tvCaption', 'tvIntervalWrap']) $id(id).hidden = !chart;
+            if (!chart) { tvNote(emptyText); return; }
+            $id('tvLoading').textContent = `Đang tải biểu đồ ${chart.ticker}…`;
+            $id('tvLink').href = tvPageUrl(chart);
+            $id('tvName').textContent = `Biểu đồ ${chart.ticker}`;
+            $id('tvExchange').textContent = chart.spot ? `, giá spot sàn ${chart.exchange}` : chart.exchange === 'BINANCE' ? '' : `, sàn ${chart.exchange}`;
+            const frame = document.createElement('iframe');     // luôn tạo mới: đổi src sẽ thêm mục vào nút Back
+            frame.title = `Biểu đồ nến ${chart.ticker} trên ${chart.exchange}`;
+            frame.referrerPolicy = 'origin';
+            frame.allowFullscreen = true;
+            frame.src = tvUrl(chart, interval);
+            $id('tvBox').append(frame);
+            tv.frame = frame;
+            tv.timer = setTimeout(() => tvNote('Biểu đồ tải lâu hơn bình thường, hoặc trình chặn quảng cáo đang chặn TradingView.'), 12000);
+        }
+        window.addEventListener('message', (e) => {
+            if (!tv.frame || e.source !== tv.frame.contentWindow || e.origin !== TV_ORIGIN) return;
+            const name = e.data && e.data.name;
+            if (name === 'tv-widget-load') { clearTimeout(tv.timer); $id('tvLoading').textContent = ''; tvNote(''); }
+            if (name === 'tv-widget-no-data') { clearTimeout(tv.timer); tvNote('TradingView không có dữ liệu cho mã này.'); }
+        });
+        // Biểu đồ chỉ được tải khi phần coin đang hiện
+        function syncChart() {
+            if (!coin || coin.chart === undefined || !paneVisible()) { tvUnmount(); return; }
+            const key = `${coin.key}|${coin.chart ? `${coin.chart.exchange}:${coin.chart.ticker}` : coin.chartEmpty}|${prefs.interval}`;
+            if (tv.key === key) return;
+            tvMount(coin.chart, prefs.interval, coin.chartEmpty);
+            tv.key = key;
         }
 
         // --- Gemini API ---
@@ -404,264 +1615,306 @@
                 }
             }
         }
-        
-        // --- Modal Exchanges and Funding ---
-        // Make this function global so it can be called from onclick
-        window.fetchAndDisplayExchanges = async function(coinCode, coinSymbol, displayName) {
-            $('#modalTitle').text(`Sàn Futures cho ${displayName} (${coinSymbol})`);
-            const modalBody = $('#modalBody');
-            const currentPriceContainer = $('#current-price-section'); // Get price container reference
-            currentPriceContainer.html('<span class="placeholder col-3"></span>'); // Add placeholder while loading
 
-            // Clear previous modal content except title and price placeholder
-            modalBody.html(`
-                <div class="mb-4 p-3 bg-primary-subtle border border-primary-subtle rounded-3">
-                    <button id="geminiAnalyzeBtn" class="btn btn-primary w-100">✨ Phân tích Coin này</button>
-                    <div id="gemini-analysis-result" class="mt-3"></div>
-                </div>
-                <div id="exchange-list-section"><div class="text-center p-5"><div class="spinner-border text-primary" role="status"></div></div></div>
-            `);
-            exchangeModal.show();
-            
-            let binanceSymbol = coinSymbol ? `${coinSymbol.toUpperCase()}USDT` : null;
-
-            // Fetch Binance Ticker Price *first*
-            if (binanceSymbol) {
-                try {
-                    const priceData = await $.getJSON(`${API_BINANCE_TICKER_PRICE_URL}?symbol=${binanceSymbol}`);
-                    const currentPrice = parseFloat(priceData.price);
-                    currentPriceContainer.html(`<span class="h5 fw-bold">${currentPrice.toLocaleString('en-US', {minimumFractionDigits: 4})}</span> <span class="text-muted">USDT (Binance)</span>`);
-                } catch(e) {
-                    console.error("Lỗi khi lấy giá Binance:", e);
-                    currentPriceContainer.html('<span class="text-danger small">Không tải được giá Binance</span>');
-                }
-            } else {
-                 currentPriceContainer.empty(); // Clear if no binance symbol
+        // Mỗi coin giữ một khối riêng, nên kết quả về muộn không hiện nhầm sang coin khác
+        const geminiBlocks = new Map();
+        function showGemini(c, symbol) {
+            let block = geminiBlocks.get(c.key);
+            if (!block || block.symbol !== symbol) {
+                block = makeGemini(c.key, symbol);
+                geminiBlocks.set(c.key, block);
             }
-
-
-            // Use .off().on() to prevent multiple bindings if modal is reopened
-            $('#geminiAnalyzeBtn').off('click').on('click', function() {
-                getGeminiAnalysis(displayName, binanceSymbol, $('#gemini-analysis-result'));
+            if (block.parentNode !== $id('geminiSlot')) $id('geminiSlot').replaceChildren(block);
+        }
+        function makeGemini(key, symbol) {
+            const block = el('section', { className: 'gemini', symbol });
+            block.setAttribute('aria-labelledby', 'gemTitle');
+            block.innerHTML = `
+                <div class="gemini-head"><h3 id="gemTitle">Phân tích AI</h3><span class="muted gemini-time"></span>
+                    <button type="button" class="btn btn-primary" id="geminiAnalyzeBtn">Phân tích bằng Gemini</button>
+                    <button type="button" class="btn gemini-again" hidden>Phân tích lại</button></div>
+                <div id="gemini-analysis-result"></div>`;
+            const start = block.querySelector('#geminiAnalyzeBtn'), again = block.querySelector('.gemini-again'), result = block.querySelector('#gemini-analysis-result');
+            start.addEventListener('click', () => getGeminiAnalysis(coin.name || (coin.symbol ? baseOf(coin.symbol) : coin.coin.symbol), symbol, $(result)));
+            again.addEventListener('click', () => {
+                const next = makeGemini(key, symbol);
+                geminiBlocks.set(key, next);
+                block.replaceWith(next);
+                next.querySelector('#geminiAnalyzeBtn').click();
             });
-
-            try {
-                const result = await $.getJSON(`${API_MARKET_TICKER_URL}&code=${coinCode.toLowerCase()}`);
-                const exchangeListContainer = $('#exchange-list-section');
-                
-                if (!result.data || !result.data.markets || result.data.markets.length === 0) {
-                    exchangeListContainer.html(`<div class="p-3 text-center text-muted">Không tìm thấy sàn giao dịch Futures nào có cặp USDT.</div>`);
-                   
-                } else {
-                     const exchanges = result.data.markets.filter(ex => ex.pair2.toUpperCase() === 'USDT');
-                     if (exchanges.length === 0) {
-                        exchangeListContainer.html(`<div class="p-3 text-center text-muted">Không tìm thấy sàn giao dịch Futures nào có cặp USDT.</div>`);
-                        
-                     } else {
-                         const table = $('<table class="table table-dark table-hover">');
-                         table.html(`
-                            <thead><tr>
-                                <th scope="col">#</th><th scope="col">Sàn</th><th scope="col">Cặp</th>
-                                <th scope="col" class="text-end">Giá</th><th scope="col" class="text-end">24h %</th>
-                            </tr></thead>
-                         `);
-                         const tbody = $('<tbody>');
-                         exchanges.forEach((ex, index) => {
-                             const changeClass = ex.changerate >= 0 ? 'price-up' : 'price-down';
-                             const changeSign = ex.changerate >= 0 ? '+' : '';
-                             tbody.append(`
-                                <tr>
-                                    <td>${index + 1}</td>
-                                    <td><img src="${ex.logo}" class="rounded-circle me-2" width="24" height="24">${ex.name}</td>
-                                    <td>${ex.pair1}/${ex.pair2}</td>
-                                    <td class="text-end fw-bold">${parseFloat(ex.price).toLocaleString('en-US', {minimumFractionDigits: 4})}</td>
-                                    <td class="text-end fw-bold ${changeClass}">${changeSign}${ex.changerate.toFixed(2)}%</td>
-                                </tr>
-                             `);
-                         });
-                         table.append(tbody);
-                         exchangeListContainer.html(table);
-                     }
-                }
-            } catch (error) {
-                console.error("Lỗi khi lấy dữ liệu sàn:", error);
-                 $('#exchange-list-section').html(`<div class="p-3 text-center text-danger">Không thể tải dữ liệu sàn.</div>`);
-            } 
-
-            if (binanceSymbol) {
-                // Placeholder for funding sections
-                modalBody.append('<div id="current-funding-section" class="mt-4"></div>');
-                modalBody.append('<div id="historical-funding-section" class="mt-4"></div>');
-
-                // Fetch and display funding info
-                try {
-                    const fundingInfo = await $.getJSON(`${API_BINANCE_PREMIUM_INDEX_URL}?symbol=${binanceSymbol}`);
-                    const currentRate = (parseFloat(fundingInfo.lastFundingRate) * 100).toFixed(4);
-                    const nextTime = new Date(fundingInfo.nextFundingTime).toLocaleString('vi-VN');
-                    const rateClass = currentRate >= 0 ? 'price-up' : 'price-down';
-                    $('#current-funding-section').html(`
-                        <div class="card bg-dark-subtle">
-                            <div class="card-body">
-                                <h6 class="card-title">Thông tin Funding Hiện tại (Binance)</h6>
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <div class="small text-muted">Tỷ lệ Funding</div>
-                                        <div class="h4 fw-bold ${rateClass}">${currentRate}%</div>
-                                    </div>
-                                    <div class="text-end">
-                                        <div class="small text-muted">Lần Tiếp theo</div>
-                                        <div>${nextTime}</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    `);
-                } catch (e) {
-                     $('#current-funding-section').html(`<div class="p-3 text-center text-danger small">Không thể tải thông tin funding hiện tại.</div>`);
-                }
-                
-                try {
-                    const fundingHistory = await $.getJSON(`${API_BINANCE_FUNDING_RATE_URL}?symbol=${binanceSymbol}&limit=10`);
-                    const historyTable = $('<table class="table table-dark table-sm mt-3">');
-                    historyTable.html(`
-                        <thead><tr>
-                            <th>Thời gian</th><th class="text-end">Tỷ lệ</th>
-                        </tr></thead>
-                    `);
-                    const historyBody = $('<tbody>');
-                    fundingHistory.sort((a,b) => b.fundingTime - a.fundingTime).forEach(item => {
-                         const fundingRate = (parseFloat(item.fundingRate) * 100).toFixed(4);
-                         const rateClass = fundingRate >= 0 ? 'price-up' : 'price-down';
-                         historyBody.append(`
-                            <tr>
-                                <td>${new Date(item.fundingTime).toLocaleString('vi-VN')}</td>
-                                <td class="text-end fw-bold ${rateClass}">${fundingRate}%</td>
-                            </tr>
-                         `);
-                    });
-                    historyTable.append(historyBody);
-                    $('#historical-funding-section').html('<h6 class="mt-4">Lịch sử Funding Rate (Binance)</h6>').append(historyTable);
-
-                } catch(e) {
-                    $('#historical-funding-section').html(`<div class="p-3 text-center text-danger small">Không thể tải lịch sử funding rate.</div>`);
-                }
-            }
+            new MutationObserver(() => {
+                const problem = result.querySelector('.gemini-key-message, .text-danger');
+                if (block.isConnected) say(problem ? problem.textContent : '');
+                if (!result.querySelector(':scope > p.small:not(.text-warning)')) return;
+                start.hidden = true;
+                again.hidden = false;
+                block.querySelector('.gemini-time').textContent = `lúc ${fmtHour(Date.now())}`;
+                if (block.isConnected) say('Đã có kết quả phân tích.');
+            }).observe(result, { childList: true });
+            return block;
         }
 
-        // --- Calculator Logic ---
+        // --- Bảng tính lãi/lỗ ---
+        // Nhận cả dấu chấm lẫn dấu phẩy thập phân. Trả về {empty} | {bad} | {value, ambiguous}
+        function parseInput(raw) {
+            let s = String(raw).replace(/[\s\u00a0\u202f]/g, '').replace(/^\u2212/, '-');
+            if (!s) return { empty: true };
+            if (!/^-?[\d.,]*\d[\d.,]*$/.test(s)) return { bad: true };
+            const dots = s.split('.').length - 1, commas = s.split(',').length - 1;
+            let ambiguous = null;
+            if (dots && commas) {                       // có cả hai: dấu cuối là dấu thập phân
+                const dec = s.lastIndexOf('.') > s.lastIndexOf(',') ? '.' : ',';
+                const group = dec === '.' ? ',' : '.';
+                if (s.split(dec).length > 2) return { bad: true };
+                s = s.split(group).join('').replace(dec, '.');
+            } else if (dots > 1 || commas > 1) {        // lặp lại: dấu ngăn hàng nghìn
+                if (!/^-?\d{1,3}([.,]\d{3})+$/.test(s)) return { bad: true };
+                s = s.replace(/[.,]/g, '');
+            } else if (dots || commas) {                // một dấu: dấu thập phân
+                ambiguous = /^(-?[1-9]\d{0,2})[.,](\d{3})$/.exec(s);
+                s = s.replace(',', '.');
+            }
+            const value = Number(s);
+            return Number.isFinite(value) ? { value, ambiguous } : { bad: true };
+        }
+        const fmtCalc = (v, max) => v.toLocaleString('vi-VN', { useGrouping: false, minimumFractionDigits: 2, maximumFractionDigits: max }).replace(/^-(?=[\d.])/, MINUS);
+        const signed = (v, text) => (v > 0 ? `+${text}` : text);
+        function calcNote(id, text, bad) {
+            put($id(`${id}Note`), text);
+            $id(`${id}Note`).classList.toggle('bad', Boolean(bad));
+            if (bad) $id(id).setAttribute('aria-invalid', 'true');
+            else $id(id).removeAttribute('aria-invalid');
+        }
         function calculateDifference() {
-            // Use parseFloat directly on number input value
-            const v1 = parseFloat($('#initialValue').val()); 
-            const v2 = parseFloat($('#finalValue').val());
-            const leverage = parseFloat($('#leverage').val());
-
-            if (!isNaN(v1) && !isNaN(v2)) {
-                const diff = v2 - v1;
-                const percentage = (v1 !== 0) ? (diff / v1) * 100 : 0;
-
-                // Format output with comma for decimal point for display
-                $('#difference').val(diff.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 8 }).replace(/\./g, ','));
-                $('#percentageChange').val(percentage.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 5 }).replace(/\./g, ','));
-
-                if (!isNaN(leverage)) {
-                    const profitOrLoss = percentage * leverage;
-                    $('#profitOrLoss').val(profitOrLoss.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 5 }).replace(/\./g, ','));
-                } else {
-                     $('#profitOrLoss').val('');
-                }
-
-            } else {
-                $('#difference, #percentageChange, #profitOrLoss').val('');
+            const read = {};
+            for (const id of ['initialValue', 'finalValue', 'leverage']) {
+                const r = read[id] = parseInput($id(id).value);
+                if (r.bad) calcNote(id, 'Chỉ nhập số, ví dụ 48983,5', true);
+                else calcNote(id, r.ambiguous ? `Đang hiểu là ${r.ambiguous[1]} phẩy ${r.ambiguous[2]}. Nếu là hàng nghìn, gõ ${r.ambiguous[1]}${r.ambiguous[2]}.` : '');
             }
+            const v1 = read.initialValue.value, v2 = read.finalValue.value, leverage = read.leverage.value;
+            const both = isNum(v1) && isNum(v2), diff = v2 - v1, change = both && v1 > 0 ? diff / v1 * 100 : NaN;
+            if (isNum(v1) && v1 <= 0) calcNote('initialValue', 'Giá trị ban đầu phải lớn hơn 0.', true);
+            const leverageOk = isNum(leverage) && leverage >= 0 && leverage <= 200;
+            if (isNum(leverage) && !leverageOk) calcNote('leverage', 'Đòn bẩy từ 0 đến 200.', true);
+
+            put($id('difference'), both ? signed(diff, fmtCalc(diff, 8)) : NONE);
+            put($id('percentageChange'), isNum(change) ? `${signed(change, fmtCalc(change, 5))}%` : NONE);
+            const profit = isNum(change) && leverageOk ? change * leverage : NaN, out = $id('profitOrLoss');
+            put(out, !isNum(profit) ? NONE : profit === 0 ? 'Hòa vốn' : `${profit > 0 ? 'Lãi' : 'Lỗ'} ${fmtCalc(Math.abs(profit), 5)}%`);
+            setClass(out, !isNum(profit) || profit === 0 ? '' : profit > 0 ? 'up' : 'down');
+        }
+        function toggleCalc(open, focus) {
+            $id('calc').hidden = !open;
+            $id('calcToggle').setAttribute('aria-expanded', String(open));
+            prefs.calc = open;
+            if (focus) { savePrefs(); (open ? $id('initialValue') : $id('calcToggle')).focus(); }
         }
 
+        // --- Chuyển giữa danh sách và coin ---
+        const listLinks = () => [...listScroll.querySelectorAll('.pair, .other')];
+        const linkTarget = (link) => (link.dataset.code ? { code: link.dataset.code } : { symbol: link.closest('tr').dataset.symbol });
+        const openLink = () => (coin ? listLinks().find((link) => keyOf(linkTarget(link)) === coin.key) : null);
+        function setTabStop(link) {
+            for (const old of listScroll.querySelectorAll('a[tabindex="0"]')) if (old !== link) old.tabIndex = -1;
+            if (link) link.tabIndex = 0;
+        }
+        function markOpenCoin() {
+            const link = coin && (wide.matches || document.body.dataset.view === 'coin' || coin.named) ? openLink() : null;
+            for (const old of listScroll.querySelectorAll('.sel, [aria-current]')) { old.classList.remove('sel'); old.removeAttribute('aria-current'); }
+            if (link) {
+                link.setAttribute('aria-current', 'true');
+                if (link.matches('.pair')) link.closest('tr').classList.add('sel');
+            }
+            const focused = document.activeElement && document.activeElement.matches('.pair, .other') ? document.activeElement : null;
+            const links = listLinks();
+            setTabStop(focused || link || links[0]);
+            const at = link ? links.indexOf(link) : -1;
+            $id('prevCoin').disabled = at <= 0;
+            $id('nextCoin').disabled = at < 0 || at >= links.length - 1;
+        }
+        function showList() {
+            document.body.dataset.view = 'list';
+            syncChart();
+            paintTitle();
+            if (wide.matches) return;
+            scrollTo(0, view.listY);
+            if (view.focusSearch) { view.focusSearch = false; $id('searchInput').focus(); return; }
+            (openLink() || $id('listTitle')).focus({ preventScroll: true });
+        }
+        function goBack() {
+            if (history.state && history.state.coin) { history.back(); return; }
+            history.replaceState(null, '', location.pathname + location.search);
+            showList();
+        }
+        function stepCoin(delta) {
+            const links = listLinks(), next = links[links.indexOf(openLink()) + delta];
+            if (!next) return;
+            openTarget(linkTarget(next), { delay: 150 });
+            say($id('coinTitle').textContent);
+        }
 
-        // --- Event Listeners ---
-        $('#refreshBtn').on('click', refreshData);
-        $('#initialValue, #finalValue, #leverage').on('input', calculateDifference);
-
-        let searchTimeout;
-        $('#searchInput').on('input', function() {
-            clearTimeout(searchTimeout);
-            const $results = $('#results').empty().show();
-            // Adjust width based on the input group, not just the input
-            $results.css('max-width', $('#searchInput').closest('.input-group').outerWidth()); 
-
-            searchTimeout = setTimeout(() => {
-                const query = $(this).val().trim().toLowerCase();
-                if (!query) {
-                    $results.hide();
-                    return;
-                }
-                const filtered = cryptoData.filter(coin =>
-                    (coin.displayName && coin.displayName.toLowerCase().includes(query)) ||
-                    (coin.symbol && coin.symbol.toLowerCase().includes(query)) ||
-                    (coin.code && coin.code.toLowerCase().includes(query))
-                );
-                
-                if(filtered.length === 0){
-                    $results.append('<div class="list-group-item">Không tìm thấy kết quả.</div>');
-                    return;
-                }
-                filtered.slice(0, MAX_RESULTS).forEach(coin => {
-                    const $item = $(`
-                        <a href="#" class="list-group-item list-group-item-action d-flex align-items-center">
-                            <img src="${coin.imageUrl}" class="rounded-circle me-3" width="32" height="32" onerror="this.src='https://placehold.co/32x32/868e96/dee2e6?text=?'">
-                            <div>
-                                <div class="fw-bold">${coin.displayName}</div>
-                                <div class="small text-muted">${coin.symbol}</div>
-                            </div>
-                        </a>
-                    `);
-                    $item.data('coin', coin);
-                    $results.append($item);
-                });
-
-                 if (filtered.length > MAX_RESULTS) {
-                    $results.append(`<div class="list-group-item text-center small text-muted fst-italic">Hiển thị ${MAX_RESULTS} kết quả...</div>`);
-                 }
-
-            }, 250);
-        });
-
-        $('#results').on('click', '.list-group-item-action', function(e){
+        listScroll.addEventListener('click', (e) => {
+            if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+            const row = e.target.closest('tr[data-symbol]'), link = e.target.closest('.other') || (row && row.querySelector('.pair'));
+            if (!link) return;
+            if (!e.target.closest('a') && String(getSelection())) return;
             e.preventDefault();
-            const coin = $(this).data('coin');
-            fetchAndDisplayExchanges(coin.code, coin.symbol, coin.displayName);
-            $('#results').hide();
-            $('#searchInput').val('');
+            openTarget(linkTarget(link), { mode: 'push', focus: !wide.matches || e.detail === 0 });
         });
-        
-        // Removed the separate listener as it's now handled by onclick in the TD
-
-        $(document).on('click', function(e) {
-            // Updated selector to target the wrapper div
-            if (!$(e.target).closest('#search-container-wrapper').length) {
-                $('#results').hide();
-            }
+        listScroll.addEventListener('keydown', (e) => {
+            if (!e.target.matches('.pair, .other') || e.ctrlKey || e.metaKey || e.altKey) return;
+            const links = listLinks(), at = links.indexOf(e.target);
+            const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: links.length - 1 }[e.key];
+            if (to === undefined) return;
+            e.preventDefault();
+            const next = links[to];
+            if (!next) return;
+            setTabStop(next);
+            next.focus({ preventScroll: true });
+            next.scrollIntoView({ block: 'nearest' });
+            if (wide.matches) openTarget(linkTarget(next), { delay: 250 });
         });
+        document.querySelector('#fundingTable thead').addEventListener('click', (e) => {
+            const button = e.target.closest('[data-sort]');
+            if (!button) return;
+            const key = button.dataset.sort;
+            view.sort = { key, dir: view.sort.key === key ? -view.sort.dir : SORTS[key].first };
+            renderSort();
+            renderList(true);
+        });
+        $id('sortSelect').addEventListener('change', (e) => {
+            const [key, dir] = e.target.value.split(':');
+            view.sort = { key, dir: Number(dir) };
+            renderSort();
+            renderList(true);
+        });
+        $id('typeFilter').addEventListener('change', (e) => { prefs.type = e.target.value; savePrefs(); renderList(true); });
+        $id('reorderBtn').addEventListener('click', () => { renderList(true); });
+        $id('listRetry').addEventListener('click', refreshMarket);
+        $id('refreshBtn').addEventListener('click', () => loadCatalogue(true));
 
-        // --- Initial App Load ---
-        async function init() {
-            exchangeModal = new bootstrap.Modal(document.getElementById('exchangeModal')); // Initialize modal here
-            const cachedData = localStorage.getItem(CACHE_KEY);
-            if (cachedData) {
-                try {
-                    cryptoData = JSON.parse(cachedData);
-                    $('#status-message').text('Đã tải dữ liệu từ bộ nhớ đệm.');
-                     setTimeout(() => $('#status-message').text(''), 3000);
-                } catch (e) { await refreshData(); }
-            } else {
-                await refreshData();
-            }
-            await fetchGlobalFundingRates();
-            setInterval(updateCountdownTimers, 1000);
-            setInterval(fetchGlobalFundingRates, 60000);
+        let searchTimer = 0;
+        function runSearch() {
+            clearTimeout(searchTimer);
+            const query = $id('searchInput').value.trim().toLowerCase();
+            if (query === view.query) return;
+            view.query = query;
+            renderList(true);
+            if (query && market.all.size) say($id('listStatusText').textContent);
         }
-        
+        $id('searchInput').addEventListener('input', (e) => {
+            $id('searchClear').hidden = !e.target.value;
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(runSearch, 150);
+        });
+        function clearSearch() {
+            $id('searchInput').value = '';
+            $id('searchClear').hidden = true;
+            runSearch();
+            $id('searchInput').focus();
+        }
+        $id('searchClear').addEventListener('click', clearSearch);
+        $id('searchInput').addEventListener('keydown', (e) => {
+            if (e.isComposing) return;
+            if (e.key === 'ArrowDown' || e.key === 'Enter') {
+                runSearch();
+                const first = listLinks()[0];
+                if (!first) return;
+                e.preventDefault();
+                if (e.key === 'Enter') openTarget(linkTarget(first), { mode: 'push', focus: true });
+                else { setTabStop(first); first.focus(); }
+            } else if (e.key === 'Escape' && e.target.value) {
+                e.stopPropagation();
+                clearSearch();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                if (!wide.matches && document.body.dataset.view === 'coin') { view.focusSearch = true; goBack(); return; }
+                $id('searchInput').focus();
+                $id('searchInput').select();
+                return;
+            }
+            if (e.key !== 'Escape' || e.defaultPrevented) return;
+            if (e.target.closest('#calc')) { toggleCalc(false, true); return; }
+            if (!e.target.closest('#coin') || e.target.matches('input, select')) return;
+            if (wide.matches) { const link = openLink(); if (link) { link.focus(); } } else goBack();
+        });
+
+        $id('backBtn').addEventListener('click', goBack);
+        $id('prevCoin').addEventListener('click', () => stepCoin(-1));
+        $id('nextCoin').addEventListener('click', () => stepCoin(1));
+        $id('tvInterval').addEventListener('change', (e) => { prefs.interval = e.target.value; savePrefs(); syncChart(); });
+        $id('calcToggle').addEventListener('click', () => toggleCalc($id('calc').hidden, true));
+        $id('calcClose').addEventListener('click', () => toggleCalc(false, true));
+        $id('calc').addEventListener('input', calculateDifference);
+        $id('useCoinPrice').addEventListener('click', () => {
+            const now = priceOf(coin);
+            $id('initialValue').value = fmtPrice(now.price, now.dp).replace(/,/g, '').replace('.', ',');
+            calculateDifference();
+        });
+
+        window.addEventListener('popstate', () => {
+            const route = parseRoute(location.hash);
+            if (route) openTarget(route, { mode: 'none', focus: !wide.matches });
+            else if (!wide.matches) showList();
+        });
+        wide.addEventListener('change', () => {
+            if (wide.matches) {
+                if (!coin) openTarget({ symbol: 'BTCUSDT' }, { mode: 'none', named: false });
+            } else {
+                document.body.dataset.view = parseRoute(location.hash) ? 'coin' : 'list';
+            }
+            syncChart();
+            paintTitle();
+            markOpenCoin();
+        });
+
+        // Một bộ đếm duy nhất cho đếm ngược và mọi lần tải lại
+        function tick() {
+            if (document.hidden) return;
+            const now = Date.now();
+            for (const c of market.contracts.values()) if (c.visible) paintCountdown(c, now);
+            if (coin && coin.entry) paintFunding(coin);
+            if (coin) paintStale(coin);
+            if (coin && coin.state === 'coin' && coin.markets && paneVisible() && now - coin.priceAt >= REFRESH_MS) refreshCoinMarkets(coin);
+            if (market.blockedUntil && !blocked()) { market.blockedUntil = 0; market.tryAt = 0; }
+            if (blocked()) return;
+            const due = market.nexts.length ? Math.min(...market.nexts) : 0;
+            const justPaid = due && now >= due + 5000 && market.zeroDone !== due;
+            if (!market.loading && (now - market.tryAt >= REFRESH_MS || justPaid)) {
+                if (justPaid) market.zeroDone = due;
+                refreshMarket();
+            }
+            if (now - market.infoAt >= INFO_MS) loadInfo();
+            if (coin && coin.state === 'contract' && paneVisible() && now - coin.priceAt >= PRICE_MS) loadPrice(coin);
+        }
+
+        function init() {
+            history.scrollRestoration = 'manual';
+            $id('typeFilter').value = prefs.type;
+            $id('tvInterval').value = prefs.interval;
+            renderSort();
+            toggleCalc(prefs.calc === null ? wide.matches && innerHeight >= 820 : prefs.calc, false);
+            tableBody.replaceChildren(...Array.from({ length: 12 }, () => el('tr', {},
+                el('td', { className: 'c-pair' }, skeleton(56)), el('td', { className: 'c-price' }, skeleton(56)), el('td', { className: 'c-rate' }, skeleton(56)),
+                el('td', { className: 'c-rate8' }, skeleton(52)), el('td', { className: 'c-next' }, skeleton(72)), el('td', { className: 'c-chg' }, skeleton(48)), el('td', { className: 'c-go' }))));
+
+            if (readCachedCoins()) catalogue.settle();
+            catalogueStatus();
+            Promise.all([refreshMarket(), loadInfo()]).then(() => { renderList(false); market.settled = true; });
+            if (!catalogue.at || Date.now() - catalogue.at > 86400000) loadCatalogue(false);
+            setInterval(tick, 1000);
+            document.addEventListener('visibilitychange', tick);
+
+            const route = parseRoute(location.hash);
+            if (route) openTarget(route, { mode: 'none' });
+            else if (wide.matches) openTarget({ symbol: 'BTCUSDT' }, { mode: 'none', named: false });
+        }
         init();
     </script>
-
 </body>
 </html>
-
