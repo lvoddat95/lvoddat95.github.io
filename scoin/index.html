@@ -18,9 +18,10 @@
             --accent: #A3C4FF; --accent-hover: #BDD5FF; --accent-press: #86AEF2; --on-accent: #0F1D33;
             --up: #3CC9A4; --down: #FF8A8F; --warn: #F2C063; --warn-tint: #352A14;
             --ease: cubic-bezier(.16, 1, .3, 1);
-            --list-w: 544px;
+            --list-w: 560px;
             --gutter: 16px;
             --control: 36px;
+            --bar-h: 48px;
         }
         *, *::before, *::after { box-sizing: border-box; }
         [hidden] { display: none !important; }
@@ -51,13 +52,13 @@
         .sk { display: inline-block; height: 10px; border-radius: 3px; background: var(--raised); vertical-align: middle; }
 
         /* Nút và ô nhập */
-        .btn, .icon-btn, select, input[type="text"] {
+        .btn, .icon-btn, select, input:not([type="radio"]) {
             min-height: var(--control); border: 1px solid var(--edge); border-radius: 6px; background: var(--raised);
             transition: background-color .16s var(--ease), border-color .16s var(--ease), color .16s var(--ease);
         }
         .btn { padding: 0 12px; font-weight: 500; cursor: pointer; }
         .icon-btn { display: inline-grid; place-items: center; width: var(--control); padding: 0; flex: none; border-color: transparent; background: none; cursor: pointer; }
-        .btn:hover, .icon-btn:hover, select:hover, input[type="text"]:hover { border-color: var(--accent); }
+        .btn:hover, .icon-btn:hover, select:hover, input:not([type="radio"]):hover { border-color: var(--accent); }
         .btn:active, .icon-btn:active { background: var(--selected); }
         .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
         .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
@@ -67,55 +68,120 @@
         .link-btn { min-height: 24px; padding: 0; border: 0; background: none; color: var(--accent); font-weight: 500; cursor: pointer; text-align: left; }
         .link-btn:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 3px; }
         .link-btn:disabled { color: var(--disabled); text-decoration: none; cursor: default; }
-        input[type="text"] { width: 100%; padding: 0 10px; }
+        input:not([type="radio"]) { width: 100%; padding: 0 10px; }
         input::placeholder { color: var(--muted); opacity: 1; }
         select { padding: 0 6px; cursor: pointer; }
         select:disabled { color: var(--disabled); border-color: var(--line); cursor: default; }
         input[aria-invalid="true"] { border-color: var(--down); }
 
-        /* Khung trang */
-        #topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 6px var(--gutter); background: var(--surface); border-bottom: 1px solid var(--line); }
-
-        /* Bảng tính */
-        #calc { padding: 12px var(--gutter) 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
-        .calc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-        .calc-head h2 { font-size: .9375rem; margin-right: auto; }
-        .calc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
-        .field label, .result span { display: block; margin-bottom: 4px; font-size: .8125rem; font-weight: 500; color: var(--muted); }
+        /* Thanh công cụ và bảng mở ra từ thanh này */
+        #bar { display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+        #bar button, #views button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--control); padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: none; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color .16s var(--ease), border-color .16s var(--ease); }
+        #bar button:hover, #views button:hover { border-color: var(--accent); }
+        #bar button:active, #bar [aria-expanded="true"], #bar [aria-pressed="true"], #views [aria-pressed="true"] { background: var(--selected); border-color: var(--accent); }
+        #bar button:focus-visible { outline-offset: -2px; }
+        .spinner, #bar .busy::before { width: 18px; height: 18px; flex: none; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin .75s linear infinite; }
+        #bar .busy::before { content: ""; }
+        #bar .busy .icon { display: none; }
+        @keyframes spin { to { rotate: 360deg; } }
+        #panel { display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--surface); border-bottom: 1px solid var(--line); }
+        .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 8px 0 var(--gutter); }
+        .panel-head h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+        #panelBody { overflow-y: auto; overscroll-behavior: contain; padding: 2px var(--gutter) 16px; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+        #panelBody:focus-visible { outline-offset: -2px; }
+        .tool-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
         .note { font-size: .8125rem; line-height: 1.38; color: var(--muted); }
-        .note:not(:empty) { margin-top: 4px; }
         .note.bad { color: var(--down); }
-        .result output { display: block; min-height: 24px; font-weight: 600; overflow-wrap: anywhere; }
-        .result.main output { font-size: 1.125rem; line-height: 1.34; }
-        #calc > .muted { font-size: .8125rem; }
+        .caution { color: var(--warn); }
+        .seg { display: inline-flex; min-width: 0; margin: 0; padding: 0; border: 1px solid var(--edge); border-radius: 6px; background: var(--raised); }
+        .seg label { position: relative; display: grid; place-items: center; min-height: calc(var(--control) - 2px); padding: 0 14px; border-radius: 5px; font-weight: 500; cursor: pointer; }
+        .seg input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+        .seg label:has(:checked) { background: var(--selected); box-shadow: inset 0 0 0 1px var(--accent); }
+        .seg label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* Tính lãi/lỗ */
+        #profitOrLoss { display: block; min-height: 24px; margin-bottom: 8px; font-size: 1.125rem; line-height: 1.34; font-weight: 600; overflow-wrap: anywhere; }
+        .calc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 12px; margin-bottom: 10px; }
+        .field label { display: block; margin-bottom: 4px; font-size: .8125rem; font-weight: 500; color: var(--muted); }
+        .field .note:not(:empty) { margin-top: 4px; }
+        dl { margin: 0; }
+        dl > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+        dt { color: var(--muted); }
+        dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+        #calcMore { margin-bottom: 8px; }
+        #calcMore dt { min-width: 150px; }
+
+        /* Phân tích AI */
+        #aiKeyLine { margin-bottom: 8px; }
+        #aiNotice .link-btn { font-size: inherit; }
+        /* Nút nằm giữa dòng chữ: vùng chạm rộng hơn chữ nhưng không đẩy giãn dòng */
+        :is(#aiKeyLine, .order, #savedNote, #listStatus) .link-btn { min-height: 0; margin: -12px 0; padding: 12px 0; font-size: inherit; }
+        #aiNotice { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; padding: 10px 12px; border-radius: 6px; background: var(--raised); }
+        #aiNotice.bad { background: var(--warn-tint); }
+        #aiNotice.bad > .icon { color: var(--warn); }
+        #aiNotice .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin-top: 4px; }
+        #aiNotice .actions a { padding: 12px 0; font-weight: 500; }
+        #aiResult { max-width: 70ch; line-height: 1.57; overflow-wrap: anywhere; }
+        #aiResult > * + * { margin-top: 10px; }
+        #aiResult > h3 { margin-top: 18px; }
+        #aiResult ul:not(.sources) { padding-left: 18px; list-style: disc; }
+        #aiResult li.marked { list-style: none; text-indent: -18px; }
+        .order { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; padding: 10px 12px; border: 1px solid var(--edge); border-radius: 6px; }
+        .order dt { min-width: 64px; }
+
+        /* API key và Cài đặt */
+        #tool-settings > section + section { margin-top: 24px; }
+        #tool-settings h3 { margin-bottom: 8px; }
+        #tool-settings label { font-weight: 500; }
+        #tool-settings select, #tool-settings #refreshBtn { margin: 6px 0; }
+        .key-row + .key-row { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+        .key-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .key-head > div { flex: 1 1 170px; }
+        .key-form { max-width: 560px; margin: 8px 0 12px; }
+        .key-form > * + * { margin-top: 6px; }
+        .key-form label { display: block; font-size: .8125rem; font-weight: 500; color: var(--muted); }
+        .key-input { display: flex; flex-wrap: wrap; gap: 8px; }
+        .key-input input { flex: 1 1 180px; min-width: 0; }
+        .links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 
         /* Danh sách funding */
-        #listControls { display: flex; gap: 8px; padding: 8px var(--gutter); background: var(--bg); }
-        .search { position: relative; flex: 1; min-width: 0; }
+        #listControls { display: flex; flex-wrap: wrap; gap: 4px 8px; padding: 8px var(--gutter) 4px; background: var(--bg); }
+        #views { display: flex; gap: 4px; flex: 1 0 100%; }
+        #views button { padding: 0 10px; }
+        .search { position: relative; flex: 1 1 176px; min-width: 0; }
         .search > .icon { position: absolute; left: 10px; top: 50%; translate: 0 -50%; color: var(--muted); pointer-events: none; }
-        .search input[type="text"] { padding: 0 60px 0 36px; }
+        .search input:not([type="radio"]) { padding: 0 60px 0 36px; }
         .search kbd { position: absolute; right: 10px; top: 50%; translate: 0 -50%; font-family: inherit; font-size: .8125rem; font-weight: 500; line-height: 1; color: var(--muted); pointer-events: none; }
         .search input:focus ~ kbd, .search #searchClear:not([hidden]) ~ kbd { display: none; }
         .search .icon-btn { position: absolute; right: 0; top: 0; }
-        #sortSelect { display: none; }
+        /* Nút sắp xếp lại thay chỗ dòng trạng thái, để các dòng bên dưới không bị đẩy */
+        #listStatus:not(.warn):has(#reorderBtn:not([hidden])) #listStatusText { display: none; }
         #listStatus { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 28px; padding: 0 var(--gutter) 4px; font-size: .8125rem; font-weight: 500; color: var(--muted); }
         #listStatus.warn #listStatusText { color: var(--warn); }
         #listStatusText .icon { width: 16px; height: 16px; margin-right: 6px; }
         #fundingTable { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
         #fundingTable th { position: sticky; top: 0; z-index: 1; height: 30px; padding: 0; background: var(--surface); box-shadow: inset 0 -1px var(--line), 1px 0 var(--surface); font-size: .8125rem; font-weight: 500; text-align: right; }
-        #fundingTable th button { display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; width: 100%; min-height: 30px; padding: 0 8px 0 0; border: 0; background: none; color: var(--muted); font-weight: 500; cursor: pointer; }
+        #fundingTable th button { display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; width: 100%; min-height: 30px; padding: 0 8px 0 0; border: 0; background: none; color: var(--muted); font-weight: 500; white-space: nowrap; cursor: pointer; }
         #fundingTable th button:hover, #fundingTable th[aria-sort] button { color: var(--text); }
         #fundingTable th button:focus-visible { outline-offset: -2px; }
         #fundingTable th .icon { width: 14px; height: 14px; visibility: hidden; transition: rotate .16s var(--ease); }
         #fundingTable th[aria-sort] .icon { visibility: visible; }
         #fundingTable th[aria-sort="descending"] .icon { rotate: 180deg; }
-        #fundingTable th.c-pair button { justify-content: flex-start; padding: 0 0 0 var(--gutter); }
+        #fundingTable th.c-pair button { justify-content: flex-start; padding: 0; }
         #fundingTable td { height: 32px; padding: 0 8px 0 0; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-        #fundingTable td.c-pair { padding-left: var(--gutter); text-align: left; overflow: hidden; text-overflow: ellipsis; }
-        .c-rate { width: 92px; } .c-rate8 { width: 88px; } .c-next { width: 104px; } .c-chg { width: 88px; } .c-price { width: 100px; } .c-go { width: 28px; }
-        td.c-rate { font-weight: 600; }
-        #fundingTable td.c-go { padding: 0 8px 0 0; color: var(--muted); }
-        td.c-go .icon { width: 16px; height: 16px; }
+        #fundingTable td.c-pair { text-align: left; overflow: hidden; text-overflow: ellipsis; }
+        .c-star { width: 40px; } .c-rate { width: 88px; } .c-rate8 { width: 100px; } .c-next { width: 104px; } .c-chg { width: 98px; } .c-price { width: 100px; }
+        td.c-rate8 { font-weight: 600; }
+        #fundingTable .c-chg, #fundingTable th.c-chg button { padding-right: 16px; }
+        #fundingTable th.c-chg { padding: 0; }
+        #fundingTable td.c-star { padding: 0 0 0 4px; }
+        .star { color: var(--edge); }
+        td.c-star .star { display: grid; place-items: center; width: 100%; min-height: 31px; padding: 0; border: 0; background: none; cursor: pointer; }
+        .star:hover { color: var(--text); }
+        .star[aria-pressed="true"] { color: var(--accent); }
+        .star[aria-pressed="true"] .icon { fill: currentColor; }
+        .tag { margin-left: 6px; font-size: .8125rem; color: var(--muted); }
+        #savedNote { padding: 12px var(--gutter); }
         .iv { display: inline-block; width: 24px; color: var(--muted); }
         .sub { display: none; }
         #funding-rate-table-body tr[data-symbol] { cursor: pointer; transition: background-color .16s var(--ease); }
@@ -144,8 +210,6 @@
         #pager .page:hover { border-color: var(--accent); }
         #pager .page[aria-current] { background: var(--selected); border-color: var(--accent); font-weight: 600; }
         #pager .gap { width: 20px; text-align: center; color: var(--muted); }
-        #listFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 36px; padding: 6px var(--gutter); border-top: 1px solid var(--line); background: var(--surface); font-size: .8125rem; color: var(--muted); }
-        #hiddenNote { width: 100%; }
 
         /* Chi tiết coin */
         #coinBar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 var(--gutter); background: var(--surface); border-bottom: 1px solid var(--line); }
@@ -159,15 +223,13 @@
         #priceStale { color: var(--warn); }
         #chart { padding: 0 var(--gutter); }
         #tvNote { display: flex; gap: 8px; margin-bottom: 8px; padding: 8px 12px; border-radius: 6px; background: var(--warn-tint); color: var(--warn); }
-        #tvBox { position: relative; overflow: hidden; height: clamp(360px, calc(100dvh - 196px), 760px); border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+        #tvBox { position: relative; overflow: hidden; height: clamp(360px, calc(100dvh - 168px), 760px); border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
         #tvBox iframe { position: relative; display: block; width: 100%; height: 100%; border: 0; }
         #tvLoading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
         #chartFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; min-height: 44px; font-size: .8125rem; font-weight: 500; }
         #chartFoot a { display: inline-flex; align-items: center; gap: 4px; }
         #chartFoot .icon { width: 14px; height: 14px; }
         #tvCaption { color: var(--muted); }
-        #tvIntervalWrap { display: flex; align-items: center; gap: 8px; margin-left: auto; color: var(--muted); }
-        #tvIntervalWrap select { --control: 30px; color: var(--text); }
         #coinData { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; padding: 16px var(--gutter) 32px; border-top: 1px solid var(--line); }
         #coinData h3 { margin-bottom: 8px; }
         #coinData section { min-width: 0; }
@@ -180,92 +242,99 @@
         .ex { display: flex; align-items: center; gap: 8px; }
         #coinData .link-btn { margin-top: 8px; }
 
-        /* Phân tích AI: giữ nguyên tên lớp mà phần code Gemini đang dùng */
-        .gemini { padding: 16px var(--gutter); border-top: 1px solid var(--line); }
-        .gemini-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-        .gemini-head .btn { margin-left: auto; }
-        #gemini-analysis-result:not(:empty) { margin-top: 12px; }
-        .gemini .d-flex { display: flex; align-items: center; gap: 8px; }
-        .gemini .spinner-border { width: 16px; height: 16px; flex: none; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin .75s linear infinite; }
-        @keyframes spin { to { rotate: 360deg; } }
-        .gemini .text-danger { color: var(--down); }
-        .gemini .text-warning { margin-bottom: 8px; color: var(--warn); }
-        .gemini .mb-2 { margin-bottom: 8px; }
-        .gemini .form-label { display: block; margin-bottom: 4px; font-size: .8125rem; font-weight: 500; color: var(--muted); }
-        .gemini .input-group { display: flex; gap: 8px; max-width: 560px; }
-        .gemini .form-control { flex: 1; min-width: 0; min-height: var(--control); padding: 0 10px; border: 1px solid var(--edge); border-radius: 6px; background: var(--raised); }
-        .gemini .form-text { margin-top: 8px; font-size: .8125rem; color: var(--muted); }
-        .gemini p.small { max-width: 70ch; line-height: 1.57; overflow-wrap: anywhere; }
-
         /* Màn hình rộng: danh sách bên trái, coin bên phải */
         @media (min-width: 1100px) {
             #app { display: grid; height: max(100dvh, 480px); grid-template: auto auto minmax(0, 1fr) / var(--list-w) minmax(0, 1fr); }
             main { display: contents; }
-            #topbar { grid-area: 1 / 1; }
-            #calc { grid-area: 2 / 1; max-height: 60dvh; overflow-y: auto; }
-            #list { grid-area: 3 / 1; min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+            #bar { grid-area: 1 / 1; }
+            #panel { grid-area: 2 / 1; max-height: 60dvh; }
+            /* AI và Cài đặt dài nên chiếm cả cột. visibility giữ nguyên vị trí cuộn của danh sách */
+            body:is([data-tool="ai"], [data-tool="settings"]) #panel { grid-area: 2 / 1 / -1 / 2; max-height: none; border-bottom: 0; }
+            body:is([data-tool="ai"], [data-tool="settings"]) #list { visibility: hidden; }
+            #list { grid-area: 3 / 1; min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
             #listScroll, #coin { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; scrollbar-gutter: stable; }
             #coin { grid-area: 1 / 2 / -1 / 3; border-left: 1px solid var(--line); }
-            #backBtn, #prevCoin, #nextCoin, #coinNameNarrow { display: none; }
+            #backBtn, #coinNameNarrow { display: none; }
             .c-price { display: none; }
         }
-        @media (min-width: 1100px) and (max-width: 1279.98px) { :root { --list-w: 456px; } .c-chg { display: none; } #coinData { grid-template-columns: minmax(0, 1fr); } }
-        @media (min-width: 1600px) { :root { --list-w: 640px; } .c-price { display: table-cell; } }
+        @media (min-width: 1100px) and (max-width: 1279.98px) { :root { --list-w: 464px; } .c-chg { display: none; } #fundingTable .c-next { width: 116px; } #fundingTable td.c-next, #fundingTable th.c-next button { padding-right: 16px; } #coinData { grid-template-columns: minmax(0, 1fr); }
+            #bar .icon { display: none; } }
+        @media (min-width: 1600px) { :root { --list-w: 660px; } .c-price { display: table-cell; } }
 
         /* Màn hình hẹp: mỗi lúc một phần */
         @media (max-width: 1099.98px) {
-            :root { --control: 44px; --gutter: max(16px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+            :root { --control: 44px; --gutter: max(16px, env(safe-area-inset-left), env(safe-area-inset-right)); --bar-h: calc(52px + env(safe-area-inset-bottom)); }
+            /* Chừa chỗ cho thanh công cụ và bảng đang mở, để cuộn được mọi phần lên trên chúng */
+            html { scroll-padding: 52px 0 calc(var(--bar-h) + var(--panel-h, 0px) + 10px); }
+            body { padding-bottom: calc(var(--bar-h) + var(--panel-h, 0px)); }
+            #bar { position: fixed; inset: auto 0 0; z-index: 5; height: var(--bar-h); padding: 0 4px env(safe-area-inset-bottom); border-top: 1px solid var(--line); border-bottom: 0; }
+            #bar button { flex: 1 1 0; min-height: 44px; }
+            #bar .icon, #bar .busy::before { width: 20px; height: 20px; }
+            #panel { position: fixed; inset: auto 0 var(--bar-h); z-index: 4; max-height: 52svh; border-top: 1px solid var(--edge); border-bottom: 0; box-shadow: 0 -8px 24px rgba(0, 0, 0, .45); }
             body[data-view="list"] #coin, body[data-view="coin"] #list { display: none; }
-            #list, #coin { min-height: 100svh; }        /* ít kết quả vẫn cuộn được qua bảng tính */
-            input[type="text"], select, .gemini .form-control { font-size: 1rem; }
-            #listControls { position: sticky; top: 0; z-index: 3; }
-            #fundingTable th { top: 60px; }
+            #list, #coin { min-height: calc(100svh - var(--bar-h)); }
+            input:not([type="radio"]), select { font-size: 1rem; }
+            #views { flex: 0 1 auto; }
+            /* Điện thoại xoay ngang: tránh tai thỏ. Bằng 0 khi cầm dọc */
+            #fundingTable { padding: 0 calc(var(--gutter) - 16px); }
             #fundingTable th, #fundingTable th button { height: 44px; min-height: 44px; }
             #fundingTable td { height: 44px; }
             .search kbd { display: none; }
-            .pair, .other { scroll-margin-top: 124px; }
+            .pair, .other { scroll-margin: 10px 0; }
             .other { min-height: 44px; }
-            .search input[type="text"] { padding-right: 44px; }
+            .search input:not([type="radio"]) { padding-right: 12px; }
+            .search:has(#searchClear:not([hidden])) input:not([type="radio"]) { padding-right: 44px; }
+            #typeFilter { flex: 0 0 132px; width: 132px; }
+            .c-star { width: 48px; }
+            td.c-star .star { min-height: 43px; }
             .link-btn { min-height: 44px; }
             #coinBar { min-height: 56px; padding: 0 calc(var(--gutter) - 10px); }
             #coinId { flex-direction: column; gap: 0; }
             #coinName { display: none; }
             #coinTitle, #coinPrice { font-size: 1rem; line-height: 1.375; margin: 0; white-space: normal; }
-            #tvBox { height: max(380px, 52svh); }
-            #tvIntervalWrap select { --control: 44px; }
+            #tvBox { height: max(380px, 58svh); }
             #chartFoot a { min-height: 44px; }
-            #coinData, #listFoot { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+            #coinData { padding-bottom: 24px; }
         }
         @media (max-width: 759.98px) { #coinData { grid-template-columns: minmax(0, 1fr); } }
         @media (max-width: 639.98px) {
-            #listControls { flex-wrap: wrap; }
-            .search { flex: 1 0 100%; }
-            #typeFilter, #sortSelect { display: block; flex: 1; min-width: 0; }
+            :root { --bar-h: calc(56px + env(safe-area-inset-bottom)); }
+            #bar button { flex: 1 1 auto; flex-direction: column; gap: 2px; min-height: 48px; padding: 0 2px; font-size: .75rem; line-height: 1.33; }
+            #listControls { gap: 8px; }
+            #views { flex: 1 0 100%; }
+            #views button { flex: 1 1 auto; padding: 0 4px; }
             #fundingTable th { position: static; }
-            .c-price, .c-rate8, .c-chg, .iv { display: none; }
+            .c-price, .c-rate, .c-chg, .iv { display: none; }
             #fundingTable td { height: 56px; }
-            #fundingTable .c-rate { width: 104px; } #fundingTable .c-next { width: 88px; }
+            #fundingTable .c-rate8 { width: 118px; } #fundingTable .c-next { width: 94px; }
+            #fundingTable td.c-next, #fundingTable th.c-next button { padding-right: 16px; }
+            td.c-star .star { min-height: 55px; }
             .sub { display: block; font-size: .8125rem; line-height: 1.38; font-weight: 500; color: var(--muted); }
             .sub b { font-weight: 500; }
             .calc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             #chart { padding: 0 12px; }
             #tvBox { height: clamp(340px, 58svh, 480px); }
-            #tvIntervalWrap { margin-left: 0; }
-            .gemini .input-group { flex-direction: column; }
-            .gemini .input-group .form-control { flex: none; width: 100%; }
+            #calcMore dt { min-width: 0; }
+            .order { grid-template-columns: minmax(0, 1fr); }
         }
-        @media (max-width: 359.98px) { .ex .logo { display: none; } #pager, #pageList { gap: 0; } }
+        @media (max-width: 359.98px) { .ex .logo { display: none; } #pager, #pageList { gap: 0; } #views { gap: 2px; } #views button { padding: 0 2px; font-size: .8125rem; } .search { flex-basis: 140px; } .pre, .tag { display: none; } #fundingTable .c-star { width: 40px; } #fundingTable .c-rate8 { width: 110px; } #fundingTable .c-next { width: 86px; } }
         /* Điện thoại xoay ngang: biểu đồ phải vừa màn hình */
-        @media (max-width: 1099.98px) and (max-height: 500px) { #tvBox { height: max(220px, calc(100svh - 72px)); } }
+        @media (max-width: 1099.98px) and (max-height: 500px) {
+            :root { --bar-h: calc(44px + env(safe-area-inset-bottom)); }
+            #bar button { flex-direction: row; min-height: 40px; }
+            #panel { max-height: calc(100svh - var(--bar-h)); }
+            #tvBox { height: max(200px, calc(100svh - 108px)); }
+        }
         @media (pointer: coarse) {
             :root { --control: 44px; }
             #fundingTable td, #fundingTable th, #fundingTable th button { height: 44px; min-height: 44px; }
             .link-btn, .other, #chartFoot a { min-height: 44px; }
-            #tvIntervalWrap select { --control: 44px; }
-            input[type="text"], select, .gemini .form-control { font-size: 1rem; }
+            .c-star { width: 48px; }
+            td.c-star .star { min-height: 43px; }
+            input:not([type="radio"]), select { font-size: 1rem; }
         }
         @media (pointer: coarse) and (min-width: 1100px) { .pair, .other { scroll-margin-top: 60px; } }
-        @media (pointer: coarse) and (max-width: 639.98px) { #fundingTable td { height: 56px; } }
+        @media (pointer: coarse) and (max-width: 639.98px) { #fundingTable td { height: 56px; } td.c-star .star { min-height: 55px; } }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
         }
@@ -281,86 +350,112 @@
         <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
         <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></symbol>
         <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+        <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></symbol>
+        <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.9 5.1a2 2 0 0 0 1.2 1.2L20 11l-4.9 1.7a2 2 0 0 0-1.2 1.2L12 19l-1.9-5.1a2 2 0 0 0-1.2-1.2L4 11l4.9-1.7a2 2 0 0 0 1.2-1.2zM19 3v4M21 5h-4"/></symbol>
+        <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h.01M12 18.5h4"/></symbol>
+        <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h9M17 18h3"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></symbol>
         <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01"/></symbol>
     </svg>
 
     <div id="app">
-        <header id="topbar">
-            <h1>Tra Cứu Tiền Điện Tử</h1>
-            <button type="button" class="btn" id="calcToggle" aria-expanded="false" aria-controls="calc">Tính lãi/lỗ</button>
-        </header>
+        <nav id="bar" aria-label="Thanh công cụ">
+            <button type="button" id="searchBtn"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Tìm coin</button>
+            <button type="button" id="savedBtn" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Đã lưu</button>
+            <button type="button" id="aiBtn" aria-expanded="false" aria-controls="panel"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Phân tích AI</button>
+            <button type="button" id="calcBtn" aria-expanded="false" aria-controls="panel"><svg class="icon" aria-hidden="true"><use href="#i-calc"/></svg>Tính lãi/lỗ</button>
+            <button type="button" id="settingsBtn" aria-expanded="false" aria-controls="panel"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Cài đặt</button>
+        </nav>
+
+        <section id="panel" aria-labelledby="panelTitle" hidden>
+            <div class="panel-head"><h2 id="panelTitle" tabindex="-1"></h2><button type="button" class="icon-btn" id="panelClose" aria-label="Đóng"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+            <div id="panelBody" tabindex="0" role="group" aria-labelledby="panelTitle">
+                <div id="tool-ai" hidden>
+                    <p id="aiPick" class="muted" hidden>Chọn một coin trong danh sách để phân tích.</p>
+                    <div id="aiBody">
+                        <div class="tool-row">
+                            <fieldset class="seg" id="aiProvider"><legend class="sr">Chọn AI</legend><label><input type="radio" name="aiProvider" value="gemini">Gemini</label><label><input type="radio" name="aiProvider" value="openai">ChatGPT</label></fieldset>
+                            <button type="button" class="btn btn-primary" id="aiRun"></button>
+                            <button type="button" class="btn" id="aiCancel" hidden>Hủy</button>
+                        </div>
+                        <div id="aiNotice" hidden></div>
+                        <p id="aiKeyLine" class="note"></p>
+                        <div id="aiKeySlot"></div>
+                        <article id="aiResult" hidden></article>
+                    </div>
+                </div>
+                <div id="tool-calc" hidden>
+                    <div class="tool-row">
+                        <fieldset class="seg" id="calcSide"><legend class="sr">Chiều lệnh</legend><label><input type="radio" name="calcSide" value="long">Long</label><label><input type="radio" name="calcSide" value="short">Short</label></fieldset>
+                        <button type="button" class="btn" id="useCoinPrice" hidden></button>
+                    </div>
+                    <output id="profitOrLoss" aria-label="Lãi/lỗ" for="initialValue finalValue leverage margin">—</output>
+                    <div class="calc-grid">
+                        <div class="field"><label for="initialValue">Giá vào</label><input id="initialValue" type="text" inputmode="decimal" autocomplete="off" aria-describedby="initialValueNote"><p class="note" id="initialValueNote"></p></div>
+                        <div class="field"><label for="finalValue">Giá ra</label><input id="finalValue" type="text" inputmode="decimal" autocomplete="off" aria-describedby="finalValueNote"><p class="note" id="finalValueNote"></p></div>
+                        <div class="field"><label for="leverage">Đòn bẩy</label><input id="leverage" type="text" inputmode="decimal" autocomplete="off" aria-describedby="leverageNote"><p class="note" id="leverageNote"></p></div>
+                        <div class="field"><label for="margin">Ký quỹ (USDT)</label><input id="margin" type="text" inputmode="decimal" autocomplete="off" aria-describedby="marginNote"><p class="note" id="marginNote"></p></div>
+                    </div>
+                    <dl id="calcMore"><div><dt>Giá thay đổi</dt><dd id="calcChange">—</dd></div><div id="calcFundingRow" hidden><dt id="calcFundingLabel"></dt><dd id="calcFunding">—</dd></div></dl>
+                    <p class="note">Lãi/lỗ chưa gồm phí giao dịch và funding. Funding có thể đổi tới lúc chốt.</p>
+                </div>
+                <div id="tool-settings" hidden>
+                    <section><h3>API key cho phân tích AI</h3><div class="key-row" id="keyRow-gemini"></div><div class="key-row" id="keyRow-openai"></div></section>
+                    <section><h3>Biểu đồ</h3><label for="tvInterval">Khung thời gian mở sẵn</label> <select id="tvInterval"><option value="15">15 phút</option><option value="60">1 giờ</option><option value="240">4 giờ</option><option value="D">1 ngày</option></select>
+                        <p class="note">Áp dụng cho mọi coin. Các nút 1m, 30m, 1h trong biểu đồ chỉ đổi biểu đồ đang xem.</p></section>
+                    <section><h3>Danh mục coin</h3><p id="status-message"></p><button type="button" class="btn" id="refreshBtn">Tải lại danh mục</button>
+                        <p class="note">Dùng để tìm coin theo tên. Funding và giá tự cập nhật mỗi phút.</p><p id="hiddenNote" class="note" hidden></p></section>
+                </div>
+            </div>
+        </section>
 
         <main>
-            <section id="calc" aria-labelledby="calcTitle" hidden>
-                <div class="calc-head">
-                    <h2 id="calcTitle">Tính lãi/lỗ</h2>
-                    <button type="button" class="btn" id="useCoinPrice" hidden></button>
-                    <button type="button" class="icon-btn" id="calcClose" aria-label="Đóng bảng tính"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
-                </div>
-                <div class="calc-grid">
-                    <div class="field"><label for="initialValue">Giá trị ban đầu</label><input id="initialValue" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="initialValueNote"><p class="note" id="initialValueNote"></p></div>
-                    <div class="field"><label for="finalValue">Giá trị cuối cùng</label><input id="finalValue" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="finalValueNote"><p class="note" id="finalValueNote"></p></div>
-                    <div class="field"><label for="leverage">Đòn bẩy</label><input id="leverage" type="text" inputmode="decimal" autocomplete="off" value="1" aria-describedby="leverageNote"><p class="note" id="leverageNote"></p></div>
-                    <div class="result main"><span id="lblPnl">% Lãi/Lỗ</span><output id="profitOrLoss" aria-labelledby="lblPnl">—</output></div>
-                    <div class="result"><span id="lblPct">Phần trăm thay đổi</span><output id="percentageChange" aria-live="off" aria-labelledby="lblPct">—</output></div>
-                    <div class="result"><span id="lblDiff">Sự khác biệt</span><output id="difference" aria-live="off" aria-labelledby="lblDiff">—</output></div>
-                </div>
-                <p class="muted">Tính cho lệnh Long, chưa gồm phí giao dịch và funding.</p>
-            </section>
-
+            <h1 class="sr">Tra Cứu Tiền Điện Tử</h1>
             <section id="list" aria-labelledby="listTitle">
                 <h2 id="listTitle" class="sr" tabindex="-1">Funding rate trên Binance Futures</h2>
                 <div id="listControls" role="search">
                     <div class="search">
                         <label for="searchInput" class="sr">Tìm coin</label>
                         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-                        <input id="searchInput" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tìm coin hoặc mã (BTC, Bitcoin)">
+                        <input id="searchInput" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tìm coin hoặc mã">
                         <button type="button" class="icon-btn" id="searchClear" aria-label="Xóa tìm kiếm" hidden><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
                         <kbd aria-hidden="true">Ctrl K</kbd>
                     </div>
                     <label for="typeFilter" class="sr">Loại hợp đồng</label>
-                    <select id="typeFilter" disabled><option value="all">Tất cả loại</option><option value="coin">Coin</option><option value="other">Cổ phiếu, hàng hóa</option></select>
-                    <label for="sortSelect" class="sr">Sắp xếp</label>
-                    <select id="sortSelect" autocomplete="off">
-                        <option value="rate:1">Funding âm nhất</option><option value="rate:-1">Funding dương nhất</option>
-                        <option value="rate8:1">Quy 8h âm nhất</option><option value="rate8:-1">Quy 8h dương nhất</option>
-                        <option value="chg:-1">Tăng 24h nhiều nhất</option><option value="chg:1">Giảm 24h nhiều nhất</option>
-                        <option value="next:1">Sắp tới kỳ</option><option value="next:-1">Lâu tới kỳ nhất</option>
-                        <option value="pair:1">Tên A đến Z</option><option value="pair:-1">Tên Z đến A</option>
-                        <option value="price:-1">Giá cao nhất</option><option value="price:1">Giá thấp nhất</option>
-                    </select>
+                    <select id="typeFilter" disabled><option value="all">Tất cả</option><option value="coin">Coin</option><option value="other">Cổ phiếu, hàng hóa</option></select>
+                    <div id="views" role="group" aria-label="Xếp nhanh"></div>
                 </div>
                 <div id="listStatus"><p id="listStatusText"></p><button type="button" class="link-btn" id="listRetry" hidden>Thử lại</button><button type="button" class="link-btn" id="reorderBtn" hidden>Thứ tự đã đổi, sắp xếp lại</button></div>
                 <div id="listScroll">
                     <table id="fundingTable" aria-labelledby="listTitle">
                         <thead><tr>
+                            <th scope="col" class="c-star"><span class="sr">Lưu</span></th>
                             <th scope="col" class="c-pair" aria-label="Cặp USDT"><button type="button" data-sort="pair">Cặp USDT<svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button></th>
                             <th scope="col" class="c-price" aria-label="Giá"><button type="button" data-sort="price"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Giá</button></th>
-                            <th scope="col" class="c-rate" aria-label="Funding" aria-sort="ascending"><button type="button" data-sort="rate"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Funding</button></th>
-                            <th scope="col" class="c-rate8" aria-label="Quy 8h"><button type="button" data-sort="rate8" title="Funding quy về 8 giờ, để so sánh các cặp chốt mỗi 1, 4 và 8 giờ"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Quy 8h</button></th>
+                            <th scope="col" class="c-rate8" aria-label="Funding 8h"><button type="button" data-sort="rate8" title="Funding quy về 8 giờ, để so sánh các cặp chốt mỗi 1, 4 và 8 giờ"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Funding 8h</button></th>
+                            <th scope="col" class="c-rate" aria-label="Kỳ này"><button type="button" data-sort="rate" title="Funding thực tế của kỳ này"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Kỳ này</button></th>
                             <th scope="col" class="c-next" aria-label="Kỳ tới"><button type="button" data-sort="next"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Kỳ tới</button></th>
                             <th scope="col" class="c-chg" aria-label="24h"><button type="button" data-sort="chg"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>24h</button></th>
-                            <th scope="col" class="c-go" aria-label="Mở"></th>
                         </tr></thead>
                         <tbody id="funding-rate-table-body"></tbody>
                     </table>
                     <div id="listEmpty" hidden><p id="listEmptyText"></p><button type="button" class="btn" id="listEmptyBtn" hidden></button></div>
                     <div id="others" hidden><h3>Coin khác trong danh mục</h3><ul id="otherList"></ul><p id="othersNote" class="muted"></p></div>
+                    <p id="savedNote" class="note" hidden></p>
                 </div>
                 <nav id="pager" aria-label="Phân trang" hidden>
                     <button type="button" class="icon-btn" id="pagePrev" aria-label="Trang trước"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
                     <div id="pageList"></div>
                     <button type="button" class="icon-btn" id="pageNext" aria-label="Trang sau"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
                 </nav>
-                <footer id="listFoot"><p id="status-message"></p><button type="button" class="link-btn" id="refreshBtn">Tải lại danh mục</button><p id="hiddenNote" hidden></p></footer>
             </section>
 
             <section id="coin" aria-labelledby="coinTitle">
                 <div id="coinBar">
                     <button type="button" class="icon-btn" id="backBtn" aria-label="Về danh sách"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
                     <div id="coinId"><h2 id="coinTitle" tabindex="-1"></h2><span id="coinName" class="muted"></span><p id="coinPrice"><span id="priceNow"></span> <span id="priceChange"></span></p></div>
-                    <button type="button" class="icon-btn" id="prevCoin" aria-label="Coin trước"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
-                    <button type="button" class="icon-btn" id="nextCoin" aria-label="Coin tiếp theo"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
+                    <button type="button" class="icon-btn star" id="saveCoin" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg></button>
+                    <button type="button" class="icon-btn" id="prevCoin" aria-label="Coin trước" title="Coin trước trong danh sách"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
+                    <button type="button" class="icon-btn" id="nextCoin" aria-label="Coin tiếp theo" title="Coin tiếp theo trong danh sách"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
                 </div>
                 <div id="coinInfo"><p id="coinNameNarrow" class="muted"></p><p id="coinFunding"></p><p id="coinUnit" class="muted" hidden></p><p id="priceStale" hidden></p></div>
                 <div id="chart">
@@ -369,10 +464,8 @@
                     <div id="chartFoot">
                         <p id="tvCaption" class="tradingview-widget-copyright"><a id="tvLink" target="_blank" rel="noopener nofollow"><span id="tvName"></span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a> theo TradingView<span id="tvExchange"></span></p>
                         <a id="binanceLink" target="_blank" rel="noopener" hidden>Mở trên Binance<svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
-                        <label id="tvIntervalWrap">Khung mở sẵn <select id="tvInterval"><option value="15">15 phút</option><option value="60">1 giờ</option><option value="240">4 giờ</option><option value="D">1 ngày</option></select></label>
                     </div>
                 </div>
-                <div id="geminiSlot"></div>
                 <div id="coinData">
                     <section id="historical-funding-section" aria-labelledby="histTitle"><h3 id="histTitle">Funding 10 kỳ gần nhất</h3><div class="body"></div></section>
                     <section id="exchange-list-section" aria-labelledby="exTitle"><h3 id="exTitle">Sàn futures</h3><div class="body"></div></section>
@@ -381,9 +474,6 @@
         </main>
     </div>
     <p id="live" class="sr" role="status"></p>
-
-    <!-- jQuery chỉ còn dùng cho phần Gemini -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 
     <script>
         const API_DATA_LIST_URL = 'https://dncapi.flink1.com/api/v2/coin/data_list?webp=1';
@@ -397,10 +487,6 @@
         const API_BINANCE_LONG_SHORT_URL = 'https://fapi.binance.com/futures/data/globalLongShortAccountRatio';
         const API_BINANCE_OPEN_INTEREST_URL = 'https://fapi.binance.com/fapi/v1/openInterest';
         const IMAGE_BASE_URL = 'https://s2.flink1.com/cdn-cgi/image/width=40,quality=75/logo/1/';
-        const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent';
-        // Key do người dùng tự nhập, chỉ lưu trong trình duyệt. KHÔNG ghi key vào file này: repo công khai nên key sẽ bị lộ và bị Google khóa.
-        const GEMINI_KEY_STORAGE = 'geminiApiKey';
-
         const CACHE_KEY = 'cryptoApiCache';
         const CACHE_TIME_KEY = 'cryptoApiCacheAt';
         const PREFS_KEY = 'scoinPrefs';
@@ -430,16 +516,78 @@
         const skeleton = (width) => { const s = el('span', { className: 'sk' }); s.style.width = `${width}px`; return s; };
         const say = (text) => { $id('live').textContent = text; };
 
+        const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+        const num = (v) => (v === null || v === undefined || v === '' ? NaN : Number(v));
+
         // localStorage có thể bị chặn hoặc đầy: trang vẫn phải chạy
         const store = {
             get(key) { try { return localStorage.getItem(key); } catch { return null; } },
             json(key) { try { return JSON.parse(this.get(key)); } catch { return null; } },
-            set(key, value) { try { localStorage.setItem(key, value); return true; } catch { return false; } }
+            set(key, value) { try { localStorage.setItem(key, value); return true; } catch { return false; } },
+            remove(key) { try { localStorage.removeItem(key); return true; } catch { return false; } }
         };
-        const prefs = Object.assign({ type: 'all', interval: '60', calc: null }, store.json(PREFS_KEY));
-        if (!['all', 'coin', 'other'].includes(prefs.type)) prefs.type = 'all';
-        if (!['15', '60', '240', 'D'].includes(prefs.interval)) prefs.interval = '60';
-        const savePrefs = () => store.set(PREFS_KEY, JSON.stringify(prefs));
+        // Dữ liệu trong trình duyệt có thể cũ hoặc hỏng: mục nào sai thì về mặc định, không làm hỏng cả trang
+        function cleanPrefs(raw) {
+            const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+            const pick = (v, list, fallback) => (list.includes(v) ? v : fallback);
+            const range = (v, lo, hi, fallback) => (isNum(v) && v >= lo && v <= hi ? v : fallback);
+            const p = obj(raw), sort = obj(p.sort), order = obj(p.order);
+            return {
+                type: pick(p.type, ['all', 'coin', 'other'], 'all'),
+                interval: pick(p.interval, ['15', '60', '240', 'D'], '60'),
+                ai: pick(p.ai, ['gemini', 'openai'], 'gemini'),
+                sort: { key: pick(sort.key, ['pair', 'price', 'rate', 'rate8', 'next', 'chg'], 'rate8'), dir: sort.dir === -1 ? -1 : 1 },
+                order: { side: pick(order.side, ['long', 'short'], 'long'), lev: range(order.lev, 1, 200, 1), margin: order.margin === null ? null : range(order.margin, 1e-8, 1e12, 100) }
+            };
+        }
+
+        // Coin đã lưu: mảng khóa coin, 'BTCUSDT' hoặc 'coin/{code}'. Chưa từng lưu thì có sẵn BTC và ETH.
+        const SAVED_KEY = 'scoinSaved', SAVED_MAX = 200;
+        let savedMemory = null;         // chỉ dùng khi trình duyệt chặn lưu trữ
+        function readSaved() {
+            const raw = savedMemory || store.json(SAVED_KEY);
+            if (!Array.isArray(raw)) return ['BTCUSDT', 'ETHUSDT'];
+            return [...new Set(raw.filter((k) => typeof k === 'string' && k.length <= 120 && /^(coin\/.+|[^\s/]+)$/.test(k)))].slice(0, SAVED_MAX);
+        }
+        function writeSaved(list) {
+            savedMemory = store.set(SAVED_KEY, JSON.stringify(list)) ? null : list;
+            return !savedMemory;
+        }
+        // Đọc lại ngay trước khi ghi, để hai tab đang mở không ghi đè nhau
+        function setSaved(key, on) {
+            const list = readSaved().filter((k) => k !== key);
+            return writeSaved(on ? [...list, key].slice(-SAVED_MAX) : list);
+        }
+        function renameSaved(from, to) {
+            const list = readSaved();
+            if (list.includes(from)) writeSaved([...new Set(list.map((k) => (k === from ? to : k)))]);
+        }
+
+        // Câu trả lời AI gần nhất của mỗi coin và mỗi nhà cung cấp
+        const ANSWERS_KEY = 'scoinAnswers', ANSWERS_MAX = 20;
+        const answerId = (coinKey, provider) => `${coinKey}|${provider}`;
+        function readAnswers() {
+            const raw = store.json(ANSWERS_KEY), good = new Map();
+            if (!Array.isArray(raw)) return good;
+            for (const a of raw) {
+                if (!a || typeof a !== 'object' || typeof a.id !== 'string' || !/\|(gemini|openai)$/.test(a.id)) continue;
+                if (typeof a.text !== 'string' || !a.text || !isNum(a.at)) continue;
+                const sources = (Array.isArray(a.sources) ? a.sources : []).filter((s) => s && typeof s.url === 'string' && /^https?:\/\//.test(s.url)).map((s) => ({ url: s.url, title: String(s.title || s.url) }));
+                good.set(a.id, { id: a.id, text: a.text, at: a.at, price: isNum(a.price) ? a.price : NaN, sources, searched: a.searched === true, truncated: a.truncated === true });
+            }
+            return good;
+        }
+        function writeAnswers(answers) {
+            // Đọc lại trước khi ghi, để tab khác không mất câu trả lời đã lưu
+            for (const [id, a] of readAnswers()) if (!(answers.get(id)?.at >= a.at)) answers.set(id, a);
+            let list = [...answers.values()].sort((a, b) => b.at - a.at).slice(0, ANSWERS_MAX);
+            while (list.length && !store.set(ANSWERS_KEY, JSON.stringify(list))) list = list.slice(0, Math.floor(list.length / 2));
+            return list.length;         // số câu trả lời đã lưu được
+        }
+
+        const prefs = cleanPrefs(store.json(PREFS_KEY));
+        // Chỉ ghi mục vừa đổi lên bản đang lưu, để hai tab không xóa cài đặt của nhau
+        const savePrefs = (key) => store.set(PREFS_KEY, JSON.stringify({ ...cleanPrefs(store.json(PREFS_KEY)), [key]: prefs[key] }));
 
         async function getJSON(url, { signal, timeout = 10000, cache } = {}) {
             const c = new AbortController(), stop = () => c.abort();
@@ -462,8 +610,6 @@
 
         // --- Định dạng số ---
         const MINUS = '\u2212', NONE = '\u2014';
-        const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
-        const num = (v) => (v === null || v === undefined || v === '' ? NaN : Number(v));
         const count = (n) => n.toLocaleString('en-US');
         function fmtPct(v, dp) {
             if (!isNum(v)) return NONE;
@@ -728,21 +874,25 @@
         // --- Bảng funding ---
         const listScroll = $id('listScroll'), tableBody = $id('funding-rate-table-body');
         // rows và others là toàn bộ kết quả; shownRows và shownOthers là phần đang hiện ở trang này
-        const view = { query: '', sort: { key: 'rate', dir: 1 }, rows: [], others: [], page: 0, shownRows: null, shownOthers: [], listY: 0, focusSearch: false };
+        // scope 'saved' chỉ hiện các coin trong savedKeys
+        const view = { query: '', scope: 'all', savedKeys: new Set(), sort: { ...prefs.sort }, rows: [], others: [], page: 0, shownRows: null, shownOthers: [], listY: 0 };
         const SORTS = {
             pair: { first: 1, get: (c) => c.base },
             price: { first: -1, get: (c) => c.price },
             rate: { first: 1, get: (c) => c.rate },
-            rate8: { first: 1, get: (c) => c.rate8 },
+            rate8: { first: 1, get: (c) => (isNum(c.rate8) ? c.rate8 : c.rate) },     // chưa biết chu kỳ thì tạm coi là 8 giờ
             next: { first: 1, get: (c) => c.next || NaN },
             chg: { first: -1, get: (c) => c.chg }
         };
+        const VIEWS = [['Âm nhất', 'rate8', 1], ['Dương nhất', 'rate8', -1], ['Sắp chốt', 'next', 1], ['Tăng', 'chg', -1], ['Giảm', 'chg', 1]];
         const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
         function compareContracts(a, b) {
             const { key, dir } = view.sort, x = SORTS[key].get(a), y = SORTS[key].get(b);
             if (key === 'pair') return dir * byText(x, y);
             if (!isNum(x) || !isNum(y)) return (!isNum(x) - !isNum(y)) || byText(a.symbol, b.symbol);
-            return dir * (x - y) || byText(a.symbol, b.symbol);
+            // Hàng trăm cặp chốt cùng một lúc: funding lớn đứng trước
+            const tie = key === 'next' ? Math.abs(SORTS.rate8.get(b)) - Math.abs(SORTS.rate8.get(a)) : 0;
+            return dir * (x - y) || tie || byText(a.symbol, b.symbol);
         }
 
         // Dòng nào đang nhìn thấy thì mới cập nhật đếm ngược mỗi giây
@@ -755,21 +905,24 @@
             }
         });
 
+        const tagOf = (c) => (c.kind !== 'other' ? '' : c.under === 'COMMODITY' ? 'Hàng hóa' : c.under === 'FX' ? 'Tiền tệ' : 'Cổ phiếu');
         function makeRow(c) {
             const ui = {
-                link: el('a', { className: 'pair', textContent: c.base, tabIndex: -1 }),
+                star: el('button', { type: 'button', className: 'star', tabIndex: -1 }, icon('star')),
+                link: el('a', { className: 'pair', textContent: c.base, tabIndex: -1 }), tag: el('span', { className: 'tag' }),
                 chgSub: el('b'), price: el('td', { className: 'c-price' }),
-                rate: el('span'), rateSub: el('span', { className: 'sub' }), rate8: el('td', { className: 'c-rate8' }),
-                time: el('span'), hours: el('span', { className: 'iv' }), hoursSub: el('span', { className: 'sub' }),
+                rate8: el('span'), rateSub: el('span', { className: 'sub' }), rate: el('td', { className: 'c-rate' }),
+                time: el('span'), hours: el('span', { className: 'iv' }), nextSub: el('span', { className: 'sub' }),
                 chg: el('td', { className: 'c-chg' })
             };
             ui.link.setAttribute('href', routeOf({ symbol: c.symbol }));
-            ui.rateCell = el('td', { className: 'c-rate' }, ui.rate, ui.rateSub);
+            ui.link.setAttribute('aria-keyshortcuts', 'S');
+            ui.rateCell = el('td', { className: 'c-rate8' }, ui.rate8, ui.rateSub);
             ui.row = el('tr', {},
-                el('td', { className: 'c-pair' }, ui.link, el('span', { className: 'sub' }, '24h ', ui.chgSub)),
-                ui.price, ui.rateCell, ui.rate8,
-                el('td', { className: 'c-next' }, ui.time, ui.hours, ui.hoursSub),
-                ui.chg, el('td', { className: 'c-go' }, icon('right')));
+                el('td', { className: 'c-star' }, ui.star),
+                el('td', { className: 'c-pair' }, ui.link, ui.tag, el('span', { className: 'sub' }, el('span', { className: 'pre', textContent: '24h ' }), ui.chgSub)),
+                ui.price, ui.rateCell, ui.rate,
+                el('td', { className: 'c-next' }, ui.time, ui.hours, ui.nextSub), ui.chg);
             ui.row.dataset.symbol = c.symbol;
             c.ui = ui;
             rowWatcher.observe(ui.row);
@@ -777,20 +930,23 @@
         function updateRow(c) {
             if (!c.ui) makeRow(c);
             const ui = c.ui, rate = fmtPct(c.rate, 4), rate8 = fmtPct(c.rate8, 3), chg = fmtPct(c.chg, 2);
-            const hours = c.hours > 0 ? c.hours : 0;
+            const hours = c.hours > 0 ? c.hours : 0, tag = tagOf(c);
+            paintStar(ui.star, c.symbol, c.base);
+            put(ui.tag, tag);
+            ui.tag.hidden = !tag;
             put(ui.price, fmtPrice(c.price, c.dp));
-            put(ui.rate, rate);
-            setClass(ui.rateCell, `c-rate ${signClass(c.rate, 4)}`.trim());
             put(ui.rate8, rate8);
-            setClass(ui.rate8, `c-rate8 ${signClass(c.rate8, 3)}`.trim());
-            put(ui.rateSub, hours ? `8h ${rate8}` : '');
+            setClass(ui.rateCell, `c-rate8 ${signClass(c.rate8, 3)}`.trim());
+            put(ui.rate, rate);
+            setClass(ui.rate, `c-rate ${signClass(c.rate, 4)}`.trim());
+            put(ui.rateSub, hours ? `${rate} mỗi ${hours}h` : rate);
             put(ui.chg, chg);
             setClass(ui.chg, `c-chg ${signClass(c.chg, 2)}`.trim());
             put(ui.chgSub, chg);
             setClass(ui.chgSub, signClass(c.chg, 2));
             put(ui.hours, hours ? `${hours}h` : '');
-            put(ui.hoursSub, hours ? `mỗi ${hours}h` : '');
-            const label = `${c.symbol}, funding ${rate}`;
+            put(ui.nextSub, c.next ? `lúc ${fmtHour(c.next)}` : '');
+            const label = `${c.symbol}${tag ? `, ${tag.toLowerCase()}` : ''}, funding ${hours ? `${rate8} mỗi 8 giờ` : rate}${saved.has(c.symbol) ? ', đã lưu' : ''}`;
             if (ui.link.getAttribute('aria-label') !== label) ui.link.setAttribute('aria-label', label);
             paintCountdown(c, Date.now());
         }
@@ -808,6 +964,7 @@
             return -1;
         }
         function findRows() {
+            if (view.scope === 'saved') return [...market.contracts.values()].filter((c) => view.savedKeys.has(c.symbol)).sort(compareContracts);
             const rows = [...market.contracts.values()].filter((c) => prefs.type === 'all' || !market.info || c.kind === prefs.type);
             if (!view.query) return rows.sort(compareContracts);
             const ranks = new Map();
@@ -818,6 +975,7 @@
             return [...ranks.keys()].sort((a, b) => ranks.get(a) - ranks.get(b) || compareContracts(a, b));
         }
         function findOthers(rows) {
+            if (view.scope === 'saved') return [...view.savedKeys].filter((key) => key.startsWith('coin/')).map((key) => catalogue.byCode.get(key.slice(5))).filter(Boolean);
             if (!view.query || prefs.type === 'other') return [];
             // Mã trùng giữa nhiều coin nhỏ thì chưa chắc hợp đồng là của coin nào, nên vẫn liệt kê coin đó
             const sure = (c) => c.known || (c.coin && (c.coin.rank < 500 || catalogue.byTicker.get(normSym(c.coin.symbol)).length === 1) ? c.coin : null);
@@ -841,8 +999,7 @@
         function scrollListTop() {
             if (wide.matches) { listScroll.scrollTop = 0; return; }
             if (document.body.dataset.view !== 'list') return;
-            const top = $id('calc').hidden ? 0 : $id('list').offsetTop;
-            if (scrollY > top) scrollTo(0, top);
+            if (scrollY > 0) scrollTo(0, 0);
         }
         function renderList(byUser) {
             const rows = findRows();
@@ -865,6 +1022,7 @@
             view.others = findOthers(rows);
             renderPage();
             renderEmpty(rows);
+            renderSavedNote();
             markOpenCoin();
             renderStatus();
             if (byUser) scrollListTop();
@@ -894,7 +1052,7 @@
             } else if (waiting) {
                 note.textContent = 'Đang tải danh mục coin…';
             }
-            $id('others').hidden = !view.query || prefs.type === 'other' || !(others.length || waiting);
+            $id('others').hidden = view.scope === 'saved' ? !others.length : !view.query || prefs.type === 'other' || !(others.length || waiting);
             $id('fundingTable').hidden = !loading && !rows.length;
             renderPager();
         }
@@ -948,17 +1106,27 @@
 
         function renderEmpty(rows) {
             const loading = !market.all.size && !market.failed;
-            const unfilter = () => { $id('typeFilter').value = 'all'; $id('typeFilter').dispatchEvent(new Event('change')); };
+            const saving = view.scope === 'saved', unfilter = () => { $id('typeFilter').value = 'all'; $id('typeFilter').dispatchEvent(new Event('change')); };
             let text = '', button = '', action = null;
             if (!market.all.size && market.failed) {
                 text = 'Không tải được funding từ Binance. Kiểm tra mạng rồi thử lại, một số mạng chặn Binance.';
                 if (!blocked()) { button = 'Thử lại'; action = refreshMarket; }
+            } else if (saving) {
+                if (!view.savedKeys.size) {
+                    text = 'Chưa lưu coin nào. Bấm ngôi sao ở đầu dòng hoặc cạnh tên coin để lưu.';
+                    button = 'Xem tất cả cặp';
+                    action = () => setScope('all');
+                }
             } else if (!loading && !rows.length && view.query && prefs.type !== 'all' && !view.others.length) {
                 text = `Không có kết quả cho “${$id('searchInput').value.trim()}” trong loại đang lọc.`;
                 button = 'Bỏ lọc';
                 action = unfilter;
             } else if (!loading && !rows.length && view.query) {
-                if (!view.others.length && catalogue.coins.length) text = `Không tìm thấy “${$id('searchInput').value.trim()}”. Thử gõ mã ngắn hơn hoặc tải lại danh mục.`;
+                if (!view.others.length && catalogue.coins.length) {
+                    button = 'Tải lại danh mục';
+                    action = () => loadCatalogue(true);
+                    text = `Không tìm thấy “${$id('searchInput').value.trim()}”. Thử gõ mã ngắn hơn hoặc tải lại danh mục.`;
+                }
             } else if (!loading && !rows.length) {
                 text = 'Không có cặp nào khớp bộ lọc.';
                 button = 'Bỏ lọc';
@@ -985,10 +1153,12 @@
             } else if (market.tickersFailed) {
                 message = 'Giá và 24h chưa cập nhật được.';
                 warn = true;
+            } else if (view.scope === 'saved') {
+                message = `${count(view.rows.length + view.others.length)} coin đã lưu, cập nhật lúc ${fmtTime(market.okAt)}`;
             } else if (view.query) {
                 message = `${count(view.rows.length)} cặp khớp, ${count(view.others.length)} coin khác`;
             } else {
-                message = `${count(view.rows.length)} cặp, cập nhật lúc ${fmtTime(market.okAt)}`;
+                message = `Tự cập nhật mỗi phút, lần cuối ${fmtTime(market.okAt)}`;
             }
             if (text.textContent !== message || box.classList.contains('warn') !== warn) {
                 text.replaceChildren(...(warn ? [icon('alert'), message] : [message]));
@@ -1007,7 +1177,7 @@
             if (!market.info) return;
             const total = { all: market.contracts.size, coin: 0, other: 0 };
             for (const c of market.contracts.values()) if (c.kind) total[c.kind]++;
-            const names = { all: 'Tất cả loại', coin: 'Coin', other: 'Cổ phiếu, hàng hóa' };
+            const names = { all: 'Tất cả', coin: 'Coin', other: 'Cổ phiếu, hàng hóa' };
             for (const option of select.options) put(option, `${names[option.value]} (${count(total[option.value])})`);
         }
         function renderSort() {
@@ -1017,8 +1187,21 @@
                 if (button.dataset.sort === key) th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
                 else th.removeAttribute('aria-sort');
             }
-            $id('sortSelect').value = `${key}:${dir}`;
+            for (const button of $id('views').children) button.setAttribute('aria-pressed', String(button.dataset.view === `${key}:${dir}`));
         }
+        function setSort(key, dir) {
+            view.sort = { key, dir };
+            prefs.sort = { key, dir };
+            savePrefs('sort');
+            renderSort();
+            renderList(true);
+        }
+        const VIEW_HINTS = ['Funding quy 8 giờ âm nhất', 'Funding quy 8 giờ dương nhất', 'Sắp tới kỳ chốt, funding lớn trước', 'Tăng 24h nhiều nhất', 'Giảm 24h nhiều nhất'];
+        $id('views').append(...VIEWS.map(([name, key, dir], i) => {
+            const button = el('button', { type: 'button', textContent: name, title: VIEW_HINTS[i], onclick: () => { setSort(key, dir); say(`Đang xếp: ${name}.`); } });
+            button.dataset.view = `${key}:${dir}`;
+            return button;
+        }));
         function logoNode(url, name) {
             const letter = () => el('span', { className: 'logo', textContent: (name || '?').trim().charAt(0).toUpperCase() });
             if (!/^https:\/\//.test(url || '')) return letter();
@@ -1053,8 +1236,9 @@
             if (entering) {
                 view.listY = scrollY;
                 document.body.dataset.view = 'coin';
-                scrollTo(0, $id('calc').hidden ? 0 : $id('coin').offsetTop);
+                scrollTo(0, 0);
             }
+            const before = coin;
             if (!coin || coin.key !== key) {
                 const mine = ++token;
                 if (control) control.abort();
@@ -1063,7 +1247,7 @@
                 tvUnmount();
                 coin = {
                     key, symbol: target.symbol || '', code: target.code || '', state: 'loading', message: '', name: '',
-                    entry: null, quote: null, coin: null, markets: null, chart: undefined, chartEmpty: '',
+                    entry: null, quote: null, coin: null, markets: null, aiSymbol: '', chart: undefined, chartEmpty: '',
                     priceAt: 0, priceFailed: false, unsure: false, noCatalogue: false, next: 0, signal: control.signal, fresh: () => mine === token
                 };
                 if (coin.symbol) coin.entry = market.contracts.get(coin.symbol) || null;
@@ -1078,6 +1262,7 @@
             }
             coin.named = coin.named || named;
             paintTitle();
+            if (coin !== before || entering) paintTool();
             markOpenCoin();
             if (focus) $id('coinTitle').focus({ preventScroll: true });
         }
@@ -1113,8 +1298,10 @@
                 c.message = c.state === 'gone' ? `Hợp đồng ${c.symbol} đã ngừng giao dịch trên Binance.` : `Không tìm thấy hợp đồng ${c.symbol} trên Binance Futures.`;
                 c.chart = undefined;
                 tvUnmount();
+                c.aiSymbol = '';
                 paintCoin();
                 resetSections();
+                if (tool === 'ai') paintAi();
                 say(c.message);
                 return;
             }
@@ -1122,7 +1309,8 @@
             c.next = c.entry ? c.entry.next : 0;
             paintCoin();
             syncChart();
-            showGemini(c, c.symbol);
+            c.aiSymbol = c.symbol;
+            if (tool === 'ai') paintAi();
             c.priceDone = loadPrice(c);
             loadHistory(c);
             loadExchanges(c);
@@ -1138,6 +1326,7 @@
                 c.message = catalogue.coins.length ? `Không tìm thấy coin “${c.code}” trong danh mục.` : 'Không tải được danh mục coin nên chưa mở được coin này.';
                 paintCoin();
                 resetSections();
+                if (tool === 'ai') paintAi();
                 return;
             }
             c.name = c.coin.name;
@@ -1155,6 +1344,9 @@
                 const inOthers = $id('others').contains(document.activeElement), wasShown = view.shownOthers.includes(c.coin);
                 entry.known = entry.coin = c.coin;
                 if (location.hash === routeOf({ code: c.code })) writeRoute({ symbol: entry.symbol }, false);
+                renameSaved(c.key, entry.symbol);
+                if (view.savedKeys.delete(c.key)) view.savedKeys.add(entry.symbol);
+                saved = new Set(readSaved());
                 Object.assign(c, { key: entry.symbol, symbol: entry.symbol, code: '', markets, unsure: false });
                 showContract(c);
                 paintTitle();
@@ -1190,9 +1382,10 @@
             c.chartEmpty = markets ? 'Chưa có biểu đồ TradingView cho coin này.' : 'Không tải được danh sách sàn nên chưa hiện được biểu đồ.';
             paintCoin();
             syncChart();
-            // Không gửi cho Gemini dữ liệu của coin khác trùng mã
+            // Không gửi cho AI dữ liệu của coin khác trùng mã
             const symbol = `${c.coin.symbol.toUpperCase()}USDT`, shared = (catalogue.byTicker.get(normSym(c.coin.symbol)) || []).length > 1;
-            showGemini(c, market.contracts.has(symbol) || (c.unsure && shared) ? null : symbol);
+            c.aiSymbol = market.contracts.has(symbol) || (c.unsure && shared) ? '' : symbol;
+            if (tool === 'ai') paintAi();
             if (markets) renderExchanges(c);
             else sectionError('exchange-list-section', 'Không thể tải dữ liệu sàn.', () => { resetSections(); findContract(c); });
         }
@@ -1239,16 +1432,17 @@
             put($id('coinUnit'), `Giá tính cho ${count(mult)} ${bare(base)}.`);
 
             $id('chart').hidden = !alive;
-            $id('geminiSlot').hidden = !alive;
             $id('coinData').hidden = !alive;
             $id('historical-funding-section').hidden = c.state === 'coin';
             const link = $id('binanceLink');
             link.hidden = !(c.state === 'contract');
             if (c.symbol) link.href = `https://www.binance.com/vi/futures/${encodeURIComponent(c.symbol)}`;
 
-            const use = $id('useCoinPrice');
-            use.hidden = !known;
-            put(use, known ? `Dùng giá ${base}: ${fmtPrice(now.price, now.dp)}` : '');
+            const star = $id('saveCoin');
+            paintStar(star, c.key, coinLabel(c));
+            star.hidden = (c.state === 'missing' || c.state === 'gone') && !saved.has(c.key);
+            if (tool === 'calc') { prefillCalc(); updateCalc(); }
+            paintPanelTitle();
         }
         function paintFunding(c) {
             const box = $id('coinFunding'), e = c.entry;
@@ -1327,8 +1521,7 @@
             put($id('exTitle'), 'Sàn futures');
             sectionBody('historical-funding-section').replaceChildren(skeletonTable(10));
             sectionBody('exchange-list-section').replaceChildren(skeletonTable(6));
-            $id('geminiSlot').replaceChildren();
-            for (const id of ['tvBox', 'tvCaption', 'tvIntervalWrap']) $id(id).hidden = false;
+            for (const id of ['tvBox', 'tvCaption']) $id(id).hidden = false;
             $id('tvLoading').textContent = 'Đang tải biểu đồ…';
             $id('tvName').textContent = 'Biểu đồ';
             $id('tvLink').removeAttribute('href');
@@ -1461,7 +1654,7 @@
         }
 
         // --- Biểu đồ TradingView ---
-        // Nhúng bằng iframe khác nguồn gốc. KHÔNG dùng thẻ <script> của TradingView: script chạy trong trang này đọc được Gemini API key.
+        // Nhúng bằng iframe khác nguồn gốc. KHÔNG dùng thẻ <script> của TradingView: script chạy trong trang này đọc được API key.
         const TV_ORIGIN = 'https://www.tradingview-widget.com';
         const TV_EXCHANGES = [['binance', 'BINANCE'], ['bybit', 'BYBIT'], ['okex', 'OKX'], ['bitget', 'BITGET'], ['gate-io', 'GATE'], ['mexc', 'MEXC'], ['kucoin', 'KUCOIN'], ['huobipro', 'HTX']];
         const tv = { frame: null, timer: 0, key: '' };
@@ -1509,7 +1702,7 @@
         }
         function tvMount(chart, interval, emptyText) {
             tvUnmount();
-            for (const id of ['tvBox', 'tvCaption', 'tvIntervalWrap']) $id(id).hidden = !chart;
+            for (const id of ['tvBox', 'tvCaption']) $id(id).hidden = !chart;
             if (!chart) { tvNote(emptyText); return; }
             $id('tvLoading').textContent = `Đang tải biểu đồ ${chart.ticker}…`;
             $id('tvLink').href = tvPageUrl(chart);
@@ -1539,189 +1732,201 @@
             tv.key = key;
         }
 
-        // --- Gemini API ---
-        async function callGemini(apiKey, prompt, useSearch) {
-            const body = { contents: [{ parts: [{ text: prompt }] }] };
-            if (useSearch) body.tools = [{ "google_search": {} }];
+        // --- Phân tích AI: Gemini và ChatGPT ---
+        // Key do người dùng tự nhập, chỉ lưu trong trình duyệt. KHÔNG ghi key vào file này: repo công khai nên key sẽ bị lộ và bị khóa.
+        const OPENAI_API = 'https://api.openai.com/v1';
+        // Model đầu là mặc định; các model sau chỉ được thử khi key không có quyền dùng model trước
+        const OPENAI_MODELS = ['gpt-6.2-sol', 'gpt-6.1-terra', 'gpt-6-luna'];
+        const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+        const GEMINI_MODEL = 'gemini-3.6-flash';
+        const PROVIDERS = {
+            gemini: { name: 'Gemini', vendor: 'Google', storage: 'geminiApiKey', foreign: /^sk-/, call: callGemini, ping: (key, opts) => aiFetch(`${GEMINI_BASE}?pageSize=1`, { headers: { 'x-goog-api-key': key } }, opts), classify: classifyGemini },
+            openai: { name: 'ChatGPT', vendor: 'OpenAI', storage: 'openaiApiKey', foreign: /^(AIza|AQ\.)/, call: callOpenAI, ping: (key, opts) => aiFetch(`${OPENAI_API}/models`, { headers: { Authorization: `Bearer ${key}` } }, opts), classify: classifyOpenAI }
+        };
+        const otherProvider = (p) => (p === 'gemini' ? 'openai' : 'gemini');
 
-            const response = await fetch(GEMINI_API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-                body: JSON.stringify(body)
-            });
-            const result = await response.json().catch(() => ({}));
+        const sessionKeys = {};         // chỉ dùng khi trình duyệt chặn lưu trữ
+        const getKey = (p) => sessionKeys[p] || (store.get(PROVIDERS[p].storage) || '').trim();
+        function setKey(p, key) {
+            const kept = store.set(PROVIDERS[p].storage, key);
+            sessionKeys[p] = kept ? '' : key;
+            return kept;
+        }
+        function deleteKey(p) { store.remove(PROVIDERS[p].storage); sessionKeys[p] = ''; }
 
-            if (!response.ok) {
-                const error = new Error(result.error?.message || `HTTP ${response.status}`);
-                error.status = response.status;
-                error.invalidKey = response.status === 401 || !!result.error?.details?.some(d => d.reason === 'API_KEY_INVALID');
-                throw error;
+        const AI_ERRORS = {
+            invalidKey: { act: 'key', gemini: 'Google không nhận key này. Kiểm tra lại hoặc nhập key khác.', openai: 'OpenAI không nhận key này. Kiểm tra lại hoặc nhập key khác.' },
+            leaked: { act: 'key', gemini: 'Google đã khóa key này vì phát hiện key bị lộ. Tạo key mới rồi nhập lại.' },
+            noPermission: { act: 'key', gemini: 'Google không cho key này gọi Gemini. Mở Google AI Studio để kiểm tra dự án của key, hoặc tạo key mới.', openai: 'Key bị giới hạn quyền. Cần bật quyền Responses (Write), hoặc tạo key với quyền All.' },
+            verify: { act: 'retry', gemini: 'Google yêu cầu xác minh dự án hoặc bật thanh toán trước khi dùng key này. Mở Google AI Studio để làm bước đó.' },
+            noCredit: { act: 'swap', gemini: 'Tài khoản Gemini API đã hết tiền nạp trước. Nạp thêm trong Google AI Studio rồi thử lại.', openai: 'Tài khoản OpenAI API đã hết tiền hoặc chạm hạn mức chi. Gói ChatGPT Plus không gồm tiền dùng API.' },
+            quota: { act: 'swap', gemini: 'Đã hết lượt gọi Gemini của key này. Thử lại sau vài phút, hoặc đổi key.', openai: 'OpenAI đang giới hạn số lần gọi. Thử lại sau một phút.' },
+            noModel: { act: 'key', gemini: 'Key này chưa dùng được model Gemini của trang.', openai: 'Key này không dùng được model nào mà trang hỗ trợ. Kiểm tra quyền model của project trên OpenAI.' },
+            region: { act: 'swap', gemini: 'Google chưa cho dùng Gemini miễn phí ở khu vực mạng này. Thử tắt VPN hoặc bật thanh toán cho key.', openai: 'OpenAI không phục vụ khu vực mạng này. Thử tắt VPN.' },
+            offline: { act: 'retry', gemini: 'Không kết nối được tới Google. Kiểm tra mạng, VPN hoặc trình chặn quảng cáo rồi thử lại.', openai: 'Không kết nối được tới OpenAI. Kiểm tra mạng, VPN hoặc trình chặn quảng cáo rồi thử lại.' },
+            timeout: { act: 'retry', gemini: 'Gemini trả lời quá 2 phút nên trang đã dừng chờ. Thử lại sau ít phút.', openai: 'ChatGPT trả lời quá 2 phút nên trang đã dừng chờ. OpenAI vẫn có thể tính tiền lần gọi này.' },
+            server: { act: 'retry', gemini: 'Gemini đang quá tải hoặc gặp sự cố. Thử lại sau ít phút.', openai: 'OpenAI đang quá tải hoặc gặp sự cố. Thử lại sau ít phút.' },
+            refused: { act: 'swap', gemini: 'Gemini từ chối trả lời yêu cầu này.', openai: 'ChatGPT từ chối trả lời yêu cầu này.' },
+            truncated: { act: 'retry', gemini: 'Gemini dùng hết giới hạn độ dài trước khi viết ra câu trả lời. Thử lại.', openai: 'ChatGPT dùng hết giới hạn độ dài trước khi viết ra câu trả lời. Thử lại.' },
+            empty: { act: 'retry', gemini: 'Gemini không trả về nội dung. Thử lại.', openai: 'ChatGPT không trả về nội dung. Thử lại.' },
+            unreadable: { act: 'swap', openai: 'Không nhận được câu trả lời của OpenAI và trình duyệt không đọc được lý do. Thường là tài khoản API chưa nạp tiền hoặc key bị giới hạn quyền. Nếu mạng vừa bị ngắt hoặc bạn vừa rời trang, hãy thử lại; OpenAI vẫn có thể tính tiền lần gọi vừa rồi.' }
+        };
+        function aiError(provider, kind, detail = '', status) {
+            const known = AI_ERRORS[kind], who = PROVIDERS[provider];
+            const error = new Error((known && known[provider]) || `${who.vendor} báo lỗi${status ? ` ${status}` : ''}${detail ? `: ${detail}` : '.'}`);
+            return Object.assign(error, { provider, kind, detail, status, act: known ? known.act : 'retry' });
+        }
+
+        async function aiFetch(url, init, { signal, timeout = 120000 } = {}) {
+            const c = new AbortController(), stop = () => c.abort();
+            let late = false;
+            const timer = setTimeout(() => { late = true; stop(); }, timeout);
+            if (signal) signal.aborted ? stop() : signal.addEventListener('abort', stop, { once: true });
+            try {
+                const response = await fetch(url, { ...init, signal: c.signal });
+                // Chỉ bỏ qua lỗi "không phải JSON"; đứt mạng hoặc quá giờ giữa chừng vẫn phải báo
+                const result = await response.json().catch((e) => { if (e instanceof SyntaxError) return null; throw e; });
+                return { response, result: result || {} };
+            } catch (cause) {
+                throw Object.assign(new Error(cause.message), { kind: signal && signal.aborted ? 'canceled' : late ? 'timeout' : 'network' });
+            } finally {
+                clearTimeout(timer);
+                if (signal) signal.removeEventListener('abort', stop);
             }
+        }
+        const postJSON = (headers, body) => ({ method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+
+        // --- OpenAI ---
+        function classifyOpenAI(status, error) {
+            const { code, type, param, message = '' } = error || {};
+            const kind =
+                code === 'missing_scope' || /missing scopes|insufficient permissions/i.test(message) ? 'noPermission'
+                : status === 401 ? 'invalidKey'
+                : code === 'unsupported_country_region_territory' ? 'region'
+                : code === 'model_not_found' ? 'noModel'
+                : type === 'insufficient_quota' || /^insufficient_quota$|^credit_balance_exhausted$|_(spend|usage)_limit_exceeded$/.test(code || '') ? 'noCredit'
+                : status === 429 || code === 'rate_limit_exceeded' ? 'quota'
+                : status >= 500 || code === 'server_error' ? 'server'
+                : (status === 400 || status === 403) && /^tools|web_search/.test(`${param || ''} ${message}`.trim()) ? 'noSearch'
+                : 'other';
+            return aiError('openai', kind, message, status);
+        }
+        // POST bị chặn mà không đọc được lý do (401 của OpenAI thiếu header CORS): hỏi GET /models, nơi trả lời đọc được
+        async function explainOpenAI(key, model, cause, signal) {
+            if (cause.kind === 'canceled') return cause;
+            if (cause.kind === 'timeout') return aiError('openai', 'timeout', cause.message);
+            let probe;
+            try { probe = await PROVIDERS.openai.ping(key, { signal, timeout: 15000 }); }
+            catch (e) { return e.kind === 'canceled' ? e : aiError('openai', 'offline', e.message); }
+            if (!probe.response.ok) {
+                const error = classifyOpenAI(probe.response.status, probe.result.error);
+                // Không được xem danh sách model chưa có nghĩa là không gọi được model
+                return error.kind === 'invalidKey' ? error : aiError('openai', 'unreadable', error.detail, error.status);
+            }
+            const models = (Array.isArray(probe.result.data) ? probe.result.data : []).map((m) => m.id);
+            return aiError('openai', models.length && !models.includes(model) ? 'noModel' : 'unreadable', cause.message);
+        }
+        async function askOpenAI(key, model, prompt, useSearch, signal) {
+            const body = { model, input: prompt, reasoning: { effort: 'low' }, max_output_tokens: 8000, store: false };
+            if (useSearch) Object.assign(body, {
+                tools: [{ type: 'web_search', search_context_size: 'low', user_location: { type: 'approximate' } }],
+                tool_choice: 'required', max_tool_calls: 4
+            });
+            let response, result;
+            try { ({ response, result } = await aiFetch(`${OPENAI_API}/responses`, postJSON({ Authorization: `Bearer ${key}` }, body), { signal })); }
+            catch (cause) { throw await explainOpenAI(key, model, cause, signal); }
+            if (!response.ok || result.status === 'failed') throw classifyOpenAI(response.status, result.error);
+
+            // output còn chứa reasoning và web_search_call; "commentary" là lời dẫn, không phải câu trả lời
+            const output = Array.isArray(result.output) ? result.output : [], messages = output.filter((item) => item.type === 'message');
+            const answers = messages.filter((item) => item.phase !== 'commentary');
+            const parts = (answers.length ? answers : messages).flatMap((item) => item.content || []);
+            const text = parts.filter((p) => p.type === 'output_text').map((p) => p.text).join('').trim();
+            if (!text) {
+                const refusal = parts.find((p) => p.type === 'refusal')?.refusal, reason = result.incomplete_details?.reason;
+                throw aiError('openai', refusal || reason === 'content_filter' ? 'refused' : reason === 'max_output_tokens' ? 'truncated' : 'empty', refusal || reason);
+            }
+            const sources = parts.flatMap((p) => p.annotations || []).filter((a) => a.type === 'url_citation').map((a) => ({ url: a.url, title: a.title }));
+            return { text, sources: cleanSources(sources), searched: output.some((item) => item.type === 'web_search_call'), truncated: result.status === 'incomplete' };
+        }
+        async function callOpenAI(key, prompt, useSearch, signal) {
+            let last;
+            for (const model of OPENAI_MODELS) {
+                try { return await askOpenAI(key, model, prompt, useSearch, signal); }
+                catch (error) { if (error.kind !== 'noModel') throw error; last = error; }
+            }
+            throw last;
+        }
+
+        // --- Gemini ---
+        function classifyGemini(status, error) {
+            const { message = '', details, status: name } = error || {};
+            const reasons = (Array.isArray(details) ? details : []).map((d) => d && d.reason).join(' ');
+            const kind =
+                status === 401 || /API_KEY_INVALID/.test(reasons) ? 'invalidKey'
+                : status === 403 && /leaked/i.test(message) ? 'leaked'
+                : /FREE_TIER_VERIFICATION_REQUIRED/.test(`${reasons} ${message}`) ? 'verify'
+                : status === 402 ? 'noCredit'
+                : status === 403 ? 'noPermission'
+                : status === 429 ? 'quota'
+                : status === 404 ? 'noModel'
+                : /location is not supported/i.test(message) || name === 'FAILED_PRECONDITION' ? 'region'
+                : status === 408 || status >= 500 ? 'server'
+                : 'other';
+            return aiError('gemini', kind, message, status);
+        }
+        async function callGemini(key, prompt, useSearch, signal) {
+            const body = { contents: [{ parts: [{ text: prompt }] }] };
+            if (useSearch) body.tools = [{ google_search: {} }];
+            let response, result;
+            try { ({ response, result } = await aiFetch(`${GEMINI_BASE}/${GEMINI_MODEL}:generateContent`, postJSON({ 'x-goog-api-key': key }, body), { signal })); }
+            catch (cause) { throw cause.kind === 'canceled' ? cause : aiError('gemini', cause.kind === 'timeout' ? 'timeout' : 'offline', cause.message); }
+            if (!response.ok) throw classifyGemini(response.status, result.error);
 
             // Câu trả lời có thể bị chia thành nhiều phần
-            const text = (result.candidates?.[0]?.content?.parts || [])
-                .filter(part => part.text && !part.thought)
-                .map(part => part.text)
-                .join('');
-            if (!text) throw new Error('Gemini không trả về nội dung.');
-            return text;
+            const answer = result.candidates?.[0], reason = answer?.finishReason;
+            const text = (answer?.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join('').trim();
+            if (!text) {
+                const blocked = result.promptFeedback?.blockReason || (/SAFETY|PROHIBITED|BLOCKLIST|RECITATION/.test(reason || '') && reason);
+                throw aiError('gemini', blocked ? 'refused' : reason === 'MAX_TOKENS' ? 'truncated' : 'empty', blocked || reason);
+            }
+            const chunks = answer.groundingMetadata?.groundingChunks || [];
+            return { text, sources: cleanSources(chunks.map((c) => ({ url: c.web?.uri, title: c.web?.title }))), searched: Boolean(answer.groundingMetadata), truncated: reason === 'MAX_TOKENS' };
         }
 
-        function showGeminiKeyForm(container, message, onSaved) {
-            container.html(`
-                <form class="p-2">
-                    <div class="gemini-key-message mb-2"></div>
-                    <label for="geminiKeyInput" class="form-label small">Gemini API key</label>
-                    <div class="input-group">
-                        <input type="password" id="geminiKeyInput" class="form-control" autocomplete="off" required>
-                        <button type="submit" class="btn btn-primary">Lưu và phân tích</button>
-                    </div>
-                    <div class="form-text">Lấy key tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Key chỉ lưu trong trình duyệt này và chỉ gửi tới Google.</div>
-                </form>
-            `);
-            container.find('.gemini-key-message').text(message);
-            container.find('form').on('submit', function(e) {
-                e.preventDefault();
-                const key = $('#geminiKeyInput').val().trim();
-                if (!key) return;
-                localStorage.setItem(GEMINI_KEY_STORAGE, key);
-                onSaved();
-            });
+        // --- Chung cho cả hai ---
+        function cleanSources(list) {
+            const seen = new Map();
+            for (const s of list) if (typeof s.url === 'string' && /^https?:\/\//.test(s.url) && !seen.has(s.url)) seen.set(s.url, { url: s.url, title: String(s.title || s.url).trim() });
+            return [...seen.values()].slice(0, 8);
         }
-
-        async function getGeminiAnalysis(displayName, binanceSymbol, container) {
-            const button = $('#geminiAnalyzeBtn');
-            button.prop('disabled', true);
-            container.html(`<div class="d-flex justify-content-center align-items-center p-3"><div class="spinner-border text-primary" role="status"></div><span class="ms-2">Đang phân tích dữ liệu...</span></div>`);
-
-            if (!binanceSymbol) {
-                container.html(`<div class="p-3 text-center text-danger">Không tìm thấy cặp giao dịch trên Binance để phân tích.</div>`);
-                return;
+        // Ký tự ngoài ASCII hoặc khoảng trắng làm fetch báo lỗi giống hệt mất mạng, nên phải chặn trước
+        const keyLooksOk = (key) => /^[\x21-\x7e]{10,}$/.test(key);
+        // Trả về { text, sources, searched, truncated }
+        async function askAI(provider, key, buildPrompt, signal) {
+            const { call } = PROVIDERS[provider];
+            if (!keyLooksOk(key)) throw aiError(provider, 'invalidKey');
+            try { return await call(key, buildPrompt(true), true, signal); }
+            catch (error) {
+                // Gemini miễn phí có thể không kèm Google Search. Với OpenAI, 429 là hết tiền hoặc gọi dồn: bỏ tìm kiếm không giúp được
+                const drop = provider === 'gemini' ? [400, 403, 429].includes(error.status) && !['invalidKey', 'leaked', 'verify', 'region'].includes(error.kind) : error.kind === 'noSearch';
+                if (!drop) throw error;
+                console.warn('Gọi lại không kèm tìm kiếm web:', error);
+                return call(key, buildPrompt(false), false, signal);
             }
-
-            const retry = () => getGeminiAnalysis(displayName, binanceSymbol, container);
-            const apiKey = localStorage.getItem(GEMINI_KEY_STORAGE);
-            if (!apiKey) {
-                showGeminiKeyForm(container, 'Nhập Gemini API key để dùng tính năng phân tích.', retry);
-                button.prop('disabled', false);
-                return;
-            }
-
-            let dataContext = "Dữ liệu kỹ thuật từ Binance:\n";
+        }
+        // Hỏi danh sách model: không tốn tiền. 'bad' = chắc chắn sai, 'ok' = key có thật, 'unknown' = chưa kiểm tra được
+        async function checkKey(provider, key) {
+            const who = PROVIDERS[provider];
+            if (!keyLooksOk(key)) return 'bad';
             try {
-                const [klinesData, longShortData, openInterestData] = await Promise.all([
-                    $.getJSON(`${API_BINANCE_KLINES_URL}?symbol=${binanceSymbol}&interval=4h&limit=10`),
-                    $.getJSON(`${API_BINANCE_LONG_SHORT_URL}?symbol=${binanceSymbol}&period=4h&limit=1`),
-                    $.getJSON(`${API_BINANCE_OPEN_INTEREST_URL}?symbol=${binanceSymbol}`)
-                ]);
-
-                if (klinesData && klinesData.length > 0) {
-                    const lastKline = klinesData[klinesData.length - 1];
-                    dataContext += `- Dữ liệu nến 4h cuối cùng: Mở=${lastKline[1]}, Cao=${lastKline[2]}, Thấp=${lastKline[3]}, Đóng=${lastKline[4]}, Khối lượng=${lastKline[5]}\n`;
-                }
-                if (longShortData && longShortData.length > 0) {
-                    dataContext += `- Tỷ lệ Long/Short (4h): ${parseFloat(longShortData[0].longShortRatio).toFixed(4)}\n`;
-                }
-                if (openInterestData) {
-                    dataContext += `- Khối lượng Hợp đồng Mở (Open Interest): ${parseFloat(openInterestData.openInterest).toLocaleString('en-US')}\n`;
-                }
-            } catch (e) {
-                 console.error("Lỗi khi lấy dữ liệu Binance cho Gemini:", e);
-                 dataContext += " (Không thể lấy một vài dữ liệu phụ từ Binance)\n";
-            }
-
-            const buildQuery = (useSearch) => {
-                const source = useSearch ? 'tự tìm kiếm' : 'không có dữ liệu trực tuyến: chỉ nêu yếu tố cần theo dõi, không bịa tin tức hay số liệu hiện tại';
-                return `Là một chuyên gia phân tích thị trường tài chính, hãy phân tích toàn diện về đồng coin '${displayName}' (${binanceSymbol}) để đưa ra lời khuyên giao dịch ngắn hạn.
-            
-            **Phân tích dựa trên các yếu tố sau:**
-            
-            1.  **Dữ liệu Kỹ thuật (cung cấp):**
-                ${dataContext}
-            
-            2.  **Tâm lý Thị trường Chung (${source}):** Xu hướng hiện tại của Bitcoin và các altcoin lớn đang ảnh hưởng thế nào? Thị trường đang trong giai đoạn "tham lam" hay "sợ hãi"?
-            
-            3.  **Bối cảnh Kinh tế Vĩ mô (${source}):** Có tin tức nào gần đây về lạm phát, quyết định lãi suất của FED, hoặc các sự kiện kinh tế toàn cầu có thể tác động đến thị trường tiền điện tử không?
-            
-            **Yêu cầu đầu ra:**
-            
-            * **Tổng hợp Phân tích:** Đưa ra một nhận định ngắn gọn về xu hướng chính của đồng coin dựa trên sự kết hợp của cả 3 yếu tố trên.
-            * **Lời khuyên Giao dịch (Tham khảo):** Dựa trên phân tích tổng hợp, đề xuất một vị thế (Long hoặc Short) với các mức giá cụ thể:
-                * **Entry (Vùng vào lệnh):**
-                * **Take Profit (TP):**
-                * **Stop Loss (SL):**
-            * **Lý do:** Giải thích ngắn gọn tại sao lại đưa ra đề xuất đó.
-            
-            **Tuyên bố miễn trừ trách nhiệm:** Luôn thêm dòng chữ "Lưu ý: Phân tích này chỉ mang tính chất tham khảo, không phải là lời khuyên đầu tư chuyên nghiệp." ở cuối cùng.
-            Giữ câu trả lời bằng tiếng Việt.`;
-            };
-
-            try {
-                let text, usedSearch = true;
-                try {
-                    text = await callGemini(apiKey, buildQuery(true), true);
-                } catch (error) {
-                    // Gói miễn phí không có Google Search: thử lại không kèm tìm kiếm
-                    if (error.invalidKey || ![400, 403, 429].includes(error.status)) throw error;
-                    console.warn("Gemini từ chối yêu cầu kèm Google Search, thử lại không tìm kiếm:", error);
-                    usedSearch = false;
-                    text = await callGemini(apiKey, buildQuery(false), false);
-                }
-
-                const formattedText = $('<div>').text(text).html().replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
-                const note = usedSearch ? '' : '<p class="small text-warning">API key này không dùng được Google Search, nên phân tích chỉ dựa trên dữ liệu Binance, không có tin tức mới.</p>';
-                container.html(`${note}<p class="small">${formattedText}</p>`);
-            } catch (error) {
-                console.error("Lỗi khi gọi Gemini API:", error);
-                button.prop('disabled', false);
-                if (error.invalidKey || error.status === 403) {
-                    showGeminiKeyForm(container, `API key bị Google từ chối (${error.message}). Vui lòng nhập key khác.`, retry);
-                } else {
-                    const reason = error.status === 429 ? 'Đã hết hạn mức Gemini, vui lòng thử lại sau.' : `Không thể tải phân tích: ${error.message}`;
-                    container.empty().append($('<div class="p-3 text-center text-danger">').text(reason));
-                }
-            }
+                const { response, result } = await who.ping(key, { timeout: 15000 });
+                if (response.ok) return 'ok';
+                return ['invalidKey', 'leaked'].includes(who.classify(response.status, result.error).kind) ? 'bad' : 'unknown';
+            } catch { return 'unknown'; }
         }
 
-        // Mỗi coin giữ một khối riêng, nên kết quả về muộn không hiện nhầm sang coin khác
-        const geminiBlocks = new Map();
-        function showGemini(c, symbol) {
-            let block = geminiBlocks.get(c.key);
-            if (!block || block.symbol !== symbol) {
-                block = makeGemini(c.key, symbol);
-                geminiBlocks.set(c.key, block);
-            }
-            if (block.parentNode !== $id('geminiSlot')) $id('geminiSlot').replaceChildren(block);
-        }
-        function makeGemini(key, symbol) {
-            const block = el('section', { className: 'gemini', symbol });
-            block.setAttribute('aria-labelledby', 'gemTitle');
-            block.innerHTML = `
-                <div class="gemini-head"><h3 id="gemTitle">Phân tích AI</h3><span class="muted gemini-time"></span>
-                    <button type="button" class="btn btn-primary" id="geminiAnalyzeBtn">Phân tích bằng Gemini</button>
-                    <button type="button" class="btn gemini-again" hidden>Phân tích lại</button></div>
-                <div id="gemini-analysis-result"></div>`;
-            const start = block.querySelector('#geminiAnalyzeBtn'), again = block.querySelector('.gemini-again'), result = block.querySelector('#gemini-analysis-result');
-            start.addEventListener('click', () => getGeminiAnalysis(coin.name || (coin.symbol ? baseOf(coin.symbol) : coin.coin.symbol), symbol, $(result)));
-            again.addEventListener('click', () => {
-                const next = makeGemini(key, symbol);
-                geminiBlocks.set(key, next);
-                block.replaceWith(next);
-                next.querySelector('#geminiAnalyzeBtn').click();
-            });
-            new MutationObserver(() => {
-                const problem = result.querySelector('.gemini-key-message, .text-danger');
-                if (block.isConnected) say(problem ? problem.textContent : '');
-                if (!result.querySelector(':scope > p.small:not(.text-warning)')) return;
-                start.hidden = true;
-                again.hidden = false;
-                block.querySelector('.gemini-time').textContent = `lúc ${fmtHour(Date.now())}`;
-                if (block.isConnected) say('Đã có kết quả phân tích.');
-            }).observe(result, { childList: true });
-            return block;
-        }
-
-        // --- Bảng tính lãi/lỗ ---
+        // --- Đọc số và đọc câu trả lời ---
         // Nhận cả dấu chấm lẫn dấu phẩy thập phân. Trả về {empty} | {bad} | {value, ambiguous}
         function parseInput(raw) {
             let s = String(raw).replace(/[\s\u00a0\u202f]/g, '').replace(/^\u2212/, '-');
@@ -1744,38 +1949,504 @@
             const value = Number(s);
             return Number.isFinite(value) ? { value, ambiguous } : { bad: true };
         }
-        const fmtCalc = (v, max) => v.toLocaleString('vi-VN', { useGrouping: false, minimumFractionDigits: 2, maximumFractionDigits: max }).replace(/^-(?=[\d.])/, MINUS);
-        const signed = (v, text) => (v > 0 ? `+${text}` : text);
+        // Dòng "LỆNH: Long | vào 48500.5 | chốt 50000 | cắt 47500" -> { side, entry, tp, sl }.
+        // Chỉ nhận khi các mức giá hợp lý so với giá hiện tại và đúng thứ tự; nếu không thì để nguyên chữ của AI.
+        function splitOrder(raw, price) {
+            const text = raw.normalize('NFC'), none = { order: null, rest: text };
+            const line = /^[\s>*_`#-]*(?:\d[.)][\s*_`]*)?LỆNH[\s*_`]*:[\s*_`]*(Long|Short)\b(.*)$/im.exec(text);
+            if (!line || !(price > 0)) return none;
+            const near = (v) => v > price / 5 && v < price * 5;
+            const read = (word) => {
+                const m = new RegExp(`${word}[^\\d|]*(\\d[\\d.,]*)`, 'i').exec(line[2]);
+                if (!m) return NaN;
+                const r = parseInput(m[1].replace(/[.,]+$/, ''));
+                if (near(r.value)) return r.value;
+                const whole = r.ambiguous ? Number(r.ambiguous[1] + r.ambiguous[2]) : NaN;     // 48,500 là 48500 chứ không phải 48.5
+                return near(whole) ? whole : NaN;
+            };
+            const side = line[1].toLowerCase(), entry = read('vào'), tp = read('chốt'), sl = read('cắt');
+            const ordered = side === 'long' ? sl < entry && entry < tp : tp < entry && entry < sl;
+            if (!ordered) return none;
+            return { order: { side, entry, tp, sl }, rest: (text.slice(0, line.index) + text.slice(line.index + line[0].length)).trim() };
+        }
+        // Markdown đơn giản -> [{ type: 'h' | 'li' | 'p', depth, inline: [{ text, bold, url }] }]. Không bao giờ tạo HTML từ chữ của AI.
+        function parseInline(source, bold = false) {
+            const out = [], push = (text, more) => { if (text) out.push({ text, bold, ...more }); };
+            const token = /\*\*(.+?)\*\*|\[([^\]\n]+)\]\((https?:\/\/[^\s()<>"']+)\)|(?<![*\w])\*([^*\s][^*\n]*)\*(?![*\w])|`([^`\n]+)`/g;
+            let at = 0;
+            for (const m of source.matchAll(token)) {
+                push(source.slice(at, m.index));
+                if (m[1] !== undefined) out.push(...parseInline(m[1], true));
+                else if (m[2] !== undefined) push(m[2].replace(/\*\*/g, ''), { url: m[3] });
+                else push(m[4] ?? m[5]);
+                at = m.index + m[0].length;
+            }
+            push(source.slice(at));
+            return out;
+        }
+        function parseAnswer(text) {
+            const blocks = [];
+            for (const raw of text.split(/\r?\n/)) {
+                const line = raw.trim();
+                if (!line || /^([-*_]\s*){3,}$/.test(line)) { blocks.push(null); continue; }
+                const depth = Math.min(2, Math.floor((raw.length - raw.trimStart().length) / 2));
+                const h = /^#{1,6}\s+(.+?)\s*#*$/.exec(line), li = /^(?:[-*•]|(\d{1,2})[.)])\s+(.+)$/.exec(line), last = blocks.at(-1);
+                if (h) blocks.push({ type: 'h', depth: 0, inline: parseInline(h[1].replace(/\*\*/g, '')) });
+                else if (li) blocks.push({ type: 'li', depth, mark: li[1] ? `${li[1]}.` : '', inline: parseInline(li[2]) });
+                else if (last && last.type === 'p') last.inline.push({ text: '\n', bold: false }, ...parseInline(line));
+                else blocks.push({ type: 'p', depth: 0, inline: parseInline(line) });
+            }
+            return blocks.filter(Boolean);
+        }
+
+        // --- Công thức lãi/lỗ và funding ---
+        // change và pnl tính bằng %, usdt là số tiền (NaN khi không nhập ký quỹ)
+        function tradeResult({ side, entry, exit, lev, margin }) {
+            const diff = exit - entry, change = entry > 0 ? diff / entry * 100 : NaN;
+            const raw = change * lev * (side === 'short' ? -1 : 1);
+            const wiped = raw <= -100, pnl = wiped ? -100 : raw + 0;       // không thể mất nhiều hơn ký quỹ
+            return { diff, change, pnl, wiped, usdt: margin * pnl / 100 };
+        }
+        // rate là % của kỳ tới. pays: true = lệnh này trả, false = nhận, null = không ai trả
+        function fundingCost({ side, rate, lev, margin }) {
+            const cost = (side === 'short' ? -1 : 1) * rate;
+            return { pays: !isNum(rate) || rate === 0 ? null : cost > 0, pct: Math.abs(rate), usdt: margin * lev * Math.abs(rate) / 100 };
+        }
+        const fmtUsdt = (v) => Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: Math.abs(v) < 1 ? 4 : 2 });
+        const plus = (v, text) => (v > 0 ? '+' : v < 0 ? MINUS : '') + text;
+        // v: { side, entry, exit, lev, margin } đã đọc từ ô nhập, NaN nếu trống hoặc sai. e: hợp đồng đang mở { rate, next } hoặc null
+        function calcTexts(v, e) {
+            const out = { main: NONE, tone: '', change: NONE, funding: NONE };
+            const r = tradeResult(v), money = isNum(v.margin);
+            if (isNum(r.change)) {
+                const dp = Math.abs(r.change) < 0.1 ? 4 : 2;
+                out.change = `${fmtPct(r.change, dp)} (${plus(r.diff, Math.abs(r.diff).toLocaleString('en-US', { maximumFractionDigits: 8 }))})`;
+            }
+            if (isNum(r.pnl)) {
+                const size = Math.abs(r.pnl), text = size.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: size < 0.1 ? 4 : 2 });
+                const usdt = money ? ` (${plus(r.usdt, fmtUsdt(r.usdt))} USDT)` : '';
+                out.main = r.wiped ? `Lỗ hết ký quỹ${usdt}` : r.pnl === 0 ? 'Hòa vốn' : `${r.pnl > 0 ? 'Lãi' : 'Lỗ'} ${text}%${usdt}`;
+                out.tone = r.pnl > 0 ? 'up' : r.pnl < 0 ? 'down' : '';
+            }
+            if (e && isNum(e.rate) && isNum(v.lev)) {
+                const f = fundingCost({ ...v, rate: e.rate }), when = e.next ? ` lúc ${fmtHour(e.next)}` : '';
+                out.funding = f.pays === null ? `Không bên nào trả phí${when}` : `${f.pays ? 'Trả' : 'Nhận'} ${money ? `${fmtUsdt(f.usdt)} USDT` : `${f.pct.toFixed(4)}% giá trị lệnh`}${when}`;
+            }
+            return out;
+        }
+
+        // --- Gửi yêu cầu phân tích ---
+        async function marketFacts(c, symbol, signal) {
+            const e = c.entry, now = priceOf(c), lines = [];
+            if (now.price > 0) lines.push(`- Giá hiện tại: ${now.price} USDT, thay đổi 24h: ${isNum(now.chg) ? now.chg.toFixed(2) : '?'}%`);
+            if (e && isNum(e.rate)) lines.push(`- Funding kỳ tới: ${e.rate.toFixed(4)}%${e.hours > 0 ? ` mỗi ${e.hours} giờ, tương đương ${e.rate8.toFixed(3)}% mỗi 8 giờ` : ''}${e.next ? `, chốt sau ${Math.max(0, Math.round((e.next - Date.now()) / 60000))} phút` : ''} (số âm: Short trả cho Long)`);
+            if (e) {
+                const q = encodeURIComponent(symbol);
+                const [candles, ratio, open] = await Promise.all([
+                    `${API_BINANCE_KLINES_URL}?symbol=${q}&interval=4h&limit=10`,
+                    `${API_BINANCE_LONG_SHORT_URL}?symbol=${q}&period=4h&limit=1`,
+                    `${API_BINANCE_OPEN_INTEREST_URL}?symbol=${q}`
+                ].map((url) => getJSON(url, { signal }).catch((error) => { if (!signal.aborted) console.error('Lỗi khi lấy dữ liệu Binance cho AI:', error); return null; })));
+                if (Array.isArray(candles) && candles.length) lines.push(`- ${candles.length} nến 4h, cũ trước mới sau (mở/cao/thấp/đóng/khối lượng): ${candles.map((k) => k.slice(1, 6).map(Number).join('/')).join('; ')}`);
+                if (Array.isArray(ratio) && ratio.length) lines.push(`- Tỷ lệ tài khoản Long/Short (4h): ${num(ratio[0].longShortRatio).toFixed(4)}`);
+                if (open && num(open.openInterest) > 0) lines.push(`- Hợp đồng mở (Open Interest): ${num(open.openInterest)}`);
+                if (!candles || !ratio || !open) lines.push('- (Không lấy được một vài dữ liệu phụ từ Binance)');
+            }
+            return { price: now.price, text: lines.join('\n') || '- (Không có dữ liệu Binance cho mã này)' };
+        }
+        // Một câu lệnh chung cho cả Gemini và ChatGPT
+        function buildPrompt({ name, symbol, kind, facts, today }, useSearch) {
+            const source = useSearch ? 'tự tìm kiếm' : 'không có dữ liệu trực tuyến: chỉ nêu yếu tố cần theo dõi, không bịa tin tức hay số liệu hiện tại';
+            return `Là một chuyên gia phân tích thị trường tài chính, hãy phân tích toàn diện về ${kind === 'other' ? 'hợp đồng' : 'đồng coin'} '${name}' (${symbol}) để đưa ra lời khuyên giao dịch ngắn hạn. Hôm nay là ${today}.
+
+**Phân tích dựa trên các yếu tố sau:**
+
+1. **Dữ liệu kỹ thuật (cung cấp):**
+${facts}
+
+2. **Tâm lý thị trường chung (${source}):** Xu hướng hiện tại của Bitcoin và các altcoin lớn đang ảnh hưởng thế nào? Thị trường đang trong giai đoạn "tham lam" hay "sợ hãi"?
+
+3. **Bối cảnh kinh tế vĩ mô (${source}):** Có tin tức nào gần đây về lạm phát, quyết định lãi suất của FED, hoặc các sự kiện kinh tế toàn cầu có thể tác động đến thị trường không?
+
+**Yêu cầu đầu ra, theo đúng thứ tự:**
+
+1. Dòng đầu tiên viết đúng mẫu dưới đây, không thêm chữ nào khác trên dòng đó. Chọn Long hoặc Short. Mỗi mức giá là một số thuần, dấu chấm cho phần thập phân, không có dấu ngăn hàng nghìn:
+LỆNH: Long | vào <giá> | chốt <giá> | cắt <giá>
+2. **Tổng hợp phân tích:** nhận định ngắn gọn về xu hướng chính, kết hợp cả 3 yếu tố trên.
+3. **Lý do:** giải thích ngắn gọn vì sao chọn vị thế và các mức giá đó.
+4. Dòng cuối: "Lưu ý: Phân tích này chỉ mang tính chất tham khảo, không phải là lời khuyên đầu tư chuyên nghiệp."
+
+Viết bằng tiếng Việt, tối đa khoảng 350 từ, không dùng bảng.`;
+        }
+
+        const ai = { runs: new Map(), answers: readAnswers() };       // khóa của cả hai: answerId(coin.key, provider)
+        // Khóa được chốt lúc bấm nút, nên kết quả về muộn luôn vào đúng coin và đúng nhà cung cấp
+        async function runAi(c, provider) {
+            const id = answerId(c.key, provider), key = getKey(provider), symbol = c.aiSymbol;
+            if (!key || !symbol || ai.runs.get(id)?.busy) return;
+            const run = { busy: true, control: new AbortController(), error: null }, { signal } = run.control;
+            const name = c.name || (c.symbol ? baseOf(c.symbol) : c.coin.symbol), who = PROVIDERS[provider].name;
+            ai.runs.set(id, run);
+            paintAi();
+            say(`${who} đang phân tích ${name}.`);
+            try {
+                const facts = await marketFacts(c, symbol, signal);
+                const ask = { name, symbol, kind: c.entry && c.entry.kind, facts: facts.text, today: new Date().toLocaleDateString('vi-VN') };
+                const answer = await askAI(provider, key, (search) => buildPrompt(ask, search), signal);
+                ai.answers.set(id, { ...answer, id, at: Date.now(), price: facts.price });
+                ai.runs.delete(id);
+                writeAnswers(ai.answers);
+                say(`Đã có kết quả của ${who} cho ${name}.`);
+            } catch (error) {
+                const canceled = error.kind === 'canceled';
+                if (!canceled) console.error(`Lỗi khi gọi ${who}:`, error);
+                Object.assign(run, { busy: false, error: canceled ? null : error });
+                say(canceled ? 'Đã hủy phân tích.' : error.message);
+            }
+            paintAi();
+        }
+
+        // --- Phần hiển thị của "Phân tích AI" ---
+        // Kết quả ở mỗi ô được khóa theo coin và nhà cung cấp, nên về muộn cũng không hiện nhầm chỗ
+        const activeCoin = () => (coin && paneVisible() ? coin : null);
+        const coinLabel = (c) => (c.symbol ? baseOf(c.symbol) : c.coin ? c.coin.symbol : c.code);
+        const plain = (v) => v.toLocaleString('en-US', { useGrouping: false, maximumSignificantDigits: 12 });
+        const linkOut = (url, text) => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: text });
+        const action = (text, onclick) => el('button', { type: 'button', className: 'link-btn', textContent: text, onclick });
+        const aiView = { shown: null };
+
+        function paintAiBusy() {
+            $id('aiBtn').classList.toggle('busy', [...ai.runs.values()].some((run) => run.busy));
+        }
+        function paintAi() {
+            paintAiBusy();
+            if (tool !== 'ai') return;
+            const c = activeCoin(), provider = prefs.ai, who = PROVIDERS[provider];
+            $id('aiPick').hidden = Boolean(c);
+            $id('aiBody').hidden = !c;
+            for (const radio of document.querySelectorAll('[name="aiProvider"]')) radio.checked = radio.value === provider;
+            if (!c) return;
+
+            const id = answerId(c.key, provider), key = getKey(provider), run = ai.runs.get(id), answer = ai.answers.get(id);
+            const busy = Boolean(run && run.busy), error = run && run.error, loading = c.state === 'loading', usable = Boolean(c.aiSymbol);
+            const start = $id('aiRun'), cancel = $id('aiCancel'), held = document.activeElement === start || document.activeElement === cancel;
+            start.hidden = !key || busy || !(usable || loading);
+            start.disabled = loading;
+            put(start, answer ? 'Phân tích lại' : `Phân tích ${coinLabel(c)}`);
+            start.classList.toggle('btn-primary', !answer);
+            cancel.hidden = !busy;
+            if (held) (!start.hidden ? start : !cancel.hidden ? cancel : $id('panelTitle')).focus({ preventScroll: true });
+
+            const line = $id('aiKeyLine');
+            line.hidden = !key;
+            line.replaceChildren(...(key ? [`Key ${who.name} kết thúc bằng ${key.slice(-4)}. `, action('Đổi key', () => editKey(provider)), ...(provider === 'openai' ? [' OpenAI tính tiền mỗi lần, ước tính khoảng 0.1 USD.'] : [])] : []));
+
+            // Giữ nguyên ô nhập đang gõ dở khi vẽ lại
+            const slot = $id('aiKeySlot'), needForm = !busy && (!key || Boolean(error && error.act === 'key'));
+            if (!needForm) slot.replaceChildren();
+            else if (!slot.firstChild || slot.dataset.provider !== provider) {
+                slot.dataset.provider = provider;
+                slot.replaceChildren(keyForm(provider, 'ai', { submit: 'Lưu và phân tích', onSaved: () => { paintAi(); const now = activeCoin(); if (now && prefs.ai === provider) runAi(now, provider); } }));
+            }
+
+            const notice = $id('aiNotice');
+            let parts = [];
+            if (busy) parts = [el('span', { className: 'spinner' }), el('p', { textContent: `${who.name} đang phân tích ${coinLabel(c)}, có thể mất tới 2 phút. Đóng bảng này vẫn giữ kết quả.` })];
+            else if (error) parts = [icon('alert'), el('div', {}, el('p', { textContent: error.message }), errorActions(error, c, provider))];
+            else if (!usable && !loading) parts = [icon('alert'), el('p', { textContent: 'Chưa xác định được cặp giao dịch của coin này nên chưa phân tích được.' })];
+            notice.className = error && !busy ? 'bad' : '';
+            notice.hidden = !parts.length;
+            notice.replaceChildren(...parts);
+
+            $id('aiResult').hidden = !answer;
+            if (answer !== aiView.shown) {
+                aiView.shown = answer;
+                $id('aiResult').replaceChildren(...(answer ? answerNodes(answer, provider, c.entry ? c.entry.dp : undefined) : []));
+            }
+        }
+        function errorActions(error, c, provider) {
+            const other = otherProvider(provider), box = el('p', { className: 'actions' });
+            if (error.act === 'swap') box.append(action(`Dùng ${PROVIDERS[other].name}`, () => setProvider(other)), action('Đổi key', () => editKey(provider)));
+            const links = KEY_HELP[provider].links;        // link cuối là trang nạp tiền
+            if (['noCredit', 'unreadable', 'verify'].includes(error.kind)) box.append(...(error.kind === 'unreadable' ? links : links.slice(-1)).map(([text, url]) => linkOut(url, text)));
+            if (error.act !== 'key') box.append(action('Thử lại', () => runAi(c, provider)));
+            return box;
+        }
+        function setProvider(provider) {
+            prefs.ai = provider;
+            savePrefs('ai');
+            paintAi();
+        }
+
+        function answerNodes(answer, provider, dp) {
+            const who = PROVIDERS[provider].name, { order, rest } = splitOrder(answer.text, answer.price), day = new Date(answer.at).toLocaleDateString('vi-VN');
+            const when = `lúc ${fmtHour(answer.at)}${day === new Date().toLocaleDateString('vi-VN') ? '' : ` ngày ${day}`}`;
+            const nodes = [el('p', { className: 'note', textContent: `${who}, ${when}${answer.price > 0 ? `, giá khi đó ${fmtPrice(answer.price, dp)}` : ''}` })];
+            if (!answer.searched) nodes.push(el('p', { className: 'caution', textContent: `Lần này ${who} không tìm tin trên web, nên phân tích chỉ dựa trên dữ liệu Binance.` }));
+            if (answer.truncated) nodes.push(el('p', { className: 'caution', textContent: 'Câu trả lời bị cắt vì quá dài.' }));
+            if (order) {
+                const row = (name, value, exit) => el('div', {}, el('dt', { textContent: name }), el('dd', {}, value, ...(exit ? [' ', action(exit[0], () => fillTrade(order.side, order.entry, exit[1]))] : [])));
+                nodes.push(el('dl', { className: 'order' },
+                    row('Hướng', order.side === 'long' ? 'Long' : 'Short'), row('Vào', plain(order.entry)),
+                    row('Chốt lời', plain(order.tp), ['Tính lãi', order.tp]), row('Cắt lỗ', plain(order.sl), ['Tính lỗ', order.sl])));
+            }
+            let list = null;
+            for (const block of parseAnswer(rest)) {
+                const inline = block.inline.map((part) => (part.text === '\n' ? el('br') : part.url ? linkOut(part.url, part.text) : part.bold ? el('strong', { textContent: part.text }) : part.text));
+                if (block.type !== 'li') { list = null; nodes.push(el(block.type === 'h' ? 'h3' : 'p', {}, ...inline)); continue; }
+                if (!list) nodes.push(list = el('ul'));
+                const item = el('li', { className: block.mark ? 'marked' : '' }, ...(block.mark ? [`${block.mark} `] : []), ...inline);
+                item.style.marginLeft = `${block.depth * 16}px`;
+                list.append(item);
+            }
+            if (answer.sources.length) nodes.push(el('h3', { textContent: 'Nguồn' }), el('ul', { className: 'sources' }, ...answer.sources.map((s) => el('li', {}, linkOut(s.url, s.title)))));
+            return nodes;
+        }
+
+        // --- API key: một mẫu nhập dùng chung cho bảng AI và Cài đặt ---
+        const KEY_HELP = {
+            gemini: { label: 'API key của Gemini (Google)', to: 'Google', text: 'Lấy key tại Google AI Studio: đăng nhập, tạo API key, sao chép rồi dán vào đây. Google có gói miễn phí với số lượt giới hạn.', links: [['Mở Google AI Studio', 'https://aistudio.google.com/apikey']], foreign: 'Đây giống key của OpenAI. Hãy dán vào ô ChatGPT.' },
+            openai: { label: 'API key của ChatGPT (OpenAI)', to: 'OpenAI', text: 'Tạo key tại OpenAI Platform. Cần nạp tiền API riêng (tối thiểu 5 USD), gói ChatGPT Plus không bao gồm. Nên tạo key riêng cho trang này và đặt hạn mức chi.', links: [['Tạo key', 'https://platform.openai.com/api-keys'], ['Nạp tiền API', 'https://platform.openai.com/settings/organization/billing/overview']], foreign: 'Đây giống key của Google. Hãy dán vào ô Gemini.' }
+        };
+        function keyForm(provider, place, { submit, onSaved, cancel }) {
+            const help = KEY_HELP[provider], id = `key-${provider}-${place}`;
+            const input = el('input', { type: 'password', id, autocomplete: 'off', spellcheck: false });
+            input.setAttribute('aria-describedby', `${id}-note`);
+            const button = el('button', { type: 'submit', className: 'btn btn-primary', textContent: submit });
+            const note = el('p', { className: 'note', id: `${id}-note` });
+            note.setAttribute('role', 'status');
+            let dropped = false;        // đã hủy trong lúc đang kiểm tra key
+            const stop = cancel && (() => { dropped = true; cancel(); });
+            const form = el('form', { className: 'key-form', noValidate: true },
+                el('label', { htmlFor: id, textContent: help.label }),
+                el('div', { className: 'key-input' }, input, button, ...(cancel ? [el('button', { type: 'button', className: 'btn', textContent: 'Hủy', onclick: stop })] : [])),
+                note,
+                el('p', { className: 'note', textContent: help.text }),
+                el('p', { className: 'note links' }, ...help.links.map(([text, url]) => linkOut(url, text))),
+                el('p', { className: 'note', textContent: `Key chỉ lưu trong trình duyệt này và chỉ gửi tới ${help.to}.` }));
+            const tell = (text, bad) => {
+                put(note, text);
+                note.classList.toggle('bad', Boolean(bad));
+                if (bad) { input.setAttribute('aria-invalid', 'true'); input.focus(); } else input.removeAttribute('aria-invalid');
+            };
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const key = input.value.trim();
+                if (button.disabled) return;
+                if (!key) { tell('Dán key vào ô này trước.', true); return; }
+                if (PROVIDERS[provider].foreign.test(key)) { tell(help.foreign, true); return; }
+                button.disabled = true;
+                tell('Đang kiểm tra key…');
+                const result = await checkKey(provider, key);
+                if (dropped) return;
+                button.disabled = false;
+                if (result === 'bad') { tell(`${help.to} không nhận key này. Kiểm tra lại xem đã sao chép đủ chưa.`, true); return; }
+                const kept = setKey(provider, key), name = PROVIDERS[provider].name;
+                for (const [id, run] of ai.runs) if (!run.busy && id.endsWith(`|${provider}`)) ai.runs.delete(id);     // lỗi của key cũ
+                const message = !kept ? 'Trình duyệt không cho lưu. Key chỉ dùng được tới khi đóng trang.' : result === 'ok' ? `Đã lưu key ${name}.` : 'Đã lưu key, nhưng chưa kiểm tra được. Nếu key sai, bạn sẽ thấy lỗi khi phân tích.';
+                say(message);
+                onSaved(message);
+            });
+            form.addEventListener('keydown', (e) => {
+                if (e.key !== 'Escape' || !cancel) return;
+                e.preventDefault();
+                e.stopPropagation();
+                stop();
+            });
+            return form;
+        }
+
+        // --- Cài đặt ---
+        const keyMode = { gemini: '', openai: '' }, keyMessage = { gemini: '', openai: '' };       // '' | 'form' | 'confirm'
+        function paintKeyRow(provider, focus) {
+            const row = $id(`keyRow-${provider}`), key = getKey(provider), who = PROVIDERS[provider], mode = keyMode[provider];
+            const set = (next, target) => () => { keyMode[provider] = next; keyMessage[provider] = ''; paintKeyRow(provider, target); };
+            const button = (text, onclick, name) => { const b = el('button', { type: 'button', className: 'btn', textContent: text, onclick }); b.setAttribute('aria-label', `${text} ${who.name}`); b.dataset.name = name; return b; };
+            const status = keyMessage[provider] || (key ? `Đã lưu, kết thúc bằng ${key.slice(-4)}` : 'Chưa có key');
+            const head = el('div', { className: 'key-head' }, el('div', {}, el('b', { textContent: `${who.name} (${who.vendor})` }), el('p', { className: 'note', textContent: mode === 'confirm' ? 'Xóa key này?' : status })));
+            const done = (message) => { keyMode[provider] = ''; keyMessage[provider] = message; prefs.ai = provider; savePrefs('ai'); paintKeyRow(provider, 'edit'); };
+            if (mode === 'confirm') {
+                head.append(button('Xóa', () => { deleteKey(provider); keyMode[provider] = ''; keyMessage[provider] = ''; say(`Đã xóa key ${who.name} khỏi trình duyệt này.`); paintKeyRow(provider, 'input'); }, 'delete'), button('Giữ lại', set('', 'delete'), 'keep'));
+            } else if (key && mode !== 'form') {
+                head.append(button('Đổi key', set('form', 'input'), 'edit'), button('Xóa key', set('confirm', 'keep'), 'delete'));
+            }
+            row.replaceChildren(head, ...(mode === 'form' || (!key && mode !== 'confirm') ? [keyForm(provider, 'settings', { submit: 'Lưu key', onSaved: done, cancel: key ? set('', 'edit') : null })] : []));
+            if (focus) (row.querySelector(focus === 'input' ? 'input' : `[data-name="${focus}"]`) || row.querySelector('input, button')).focus({ preventScroll: true });
+        }
+        function paintSettings() {
+            for (const provider of Object.keys(PROVIDERS)) { keyMessage[provider] = ''; paintKeyRow(provider); }
+        }
+        function editKey(provider) {
+            keyMode[provider] = 'form';
+            openTool('settings', false);
+            paintKeyRow(provider, 'input');
+            $id(`keyRow-${provider}`).scrollIntoView({ block: 'nearest' });
+        }
+
+        // --- Bảng tính lãi/lỗ ---
+        const calc = { key: '', waiting: false };       // coin đã điền giá; đang chờ có giá để điền
+        const calcFill = (id, text) => { $id(id).value = $id(id).dataset.filled = text; };
+        const calcUntouched = (id) => !$id(id).value || $id(id).value === $id(id).dataset.filled;
+        function paintCalc() {
+            for (const radio of document.querySelectorAll('[name="calcSide"]')) radio.checked = radio.value === prefs.order.side;
+            const c = activeCoin();
+            if (c && calc.key && calc.key !== c.key && calcUntouched('initialValue')) {     // không để giá của coin trước ở lại
+                calcFill('initialValue', '');
+                $id('finalValue').value = calc.key = '';
+            }
+            calc.waiting = true;
+            prefillCalc();
+            updateCalc();
+        }
+        // Giá vào đi theo coin đang xem, nhưng không bao giờ đè lên số người dùng đã gõ
+        function prefillCalc() {
+            const c = activeCoin(), now = c && priceOf(c), known = Boolean(c) && ['contract', 'coin', 'loading'].includes(c.state) && now.price > 0, use = $id('useCoinPrice');
+            use.hidden = !known;
+            put(use, known ? `Dùng giá ${coinLabel(c)}: ${fmtPrice(now.price, now.dp)}` : '');
+            if (!known || !calc.waiting) return;
+            calc.waiting = false;
+            if (!calcUntouched('initialValue') || (calc.key === c.key && $id('initialValue').value)) return;
+            calcFill('initialValue', fmtPrice(now.price, now.dp).replace(/,/g, ''));
+            calc.key = c.key;
+        }
         function calcNote(id, text, bad) {
             put($id(`${id}Note`), text);
             $id(`${id}Note`).classList.toggle('bad', Boolean(bad));
             if (bad) $id(id).setAttribute('aria-invalid', 'true');
             else $id(id).removeAttribute('aria-invalid');
         }
-        function calculateDifference() {
-            const read = {};
-            for (const id of ['initialValue', 'finalValue', 'leverage']) {
-                const r = read[id] = parseInput($id(id).value);
-                if (r.bad) calcNote(id, 'Chỉ nhập số, ví dụ 48983,5', true);
-                else calcNote(id, r.ambiguous ? `Đang hiểu là ${r.ambiguous[1]} phẩy ${r.ambiguous[2]}. Nếu là hàng nghìn, gõ ${r.ambiguous[1]}${r.ambiguous[2]}.` : '');
+        function updateCalc() {
+            const read = (id, ok, problem) => {
+                const r = parseInput($id(id).value), typed = $id(id).value !== $id(id).dataset.filled;
+                if (r.empty) { calcNote(id, ''); return NaN; }
+                if (r.bad) { calcNote(id, 'Chỉ nhập số, ví dụ 48983.5', true); return NaN; }
+                if (!ok(r.value)) { calcNote(id, problem, true); return NaN; }
+                calcNote(id, r.ambiguous && typed ? `Đang hiểu là ${r.ambiguous[1]}.${r.ambiguous[2]}. Nếu là hàng nghìn, gõ ${r.ambiguous[1]}${r.ambiguous[2]}.` : '');
+                return r.value;
+            };
+            const positive = (v) => v > 0, c = activeCoin(), e = c && c.state === 'contract' ? c.entry : null;
+            const v = {
+                side: prefs.order.side,
+                entry: read('initialValue', positive, 'Giá vào phải lớn hơn 0.'), exit: read('finalValue', positive, 'Giá ra phải lớn hơn 0.'),
+                lev: read('leverage', (n) => n >= 1 && n <= 200, 'Đòn bẩy từ 1 đến 200.'), margin: read('margin', positive, 'Ký quỹ phải lớn hơn 0.')
+            };
+            const margin = $id('margin').value.trim() ? v.margin : null;
+            if ((isNum(v.lev) && v.lev !== prefs.order.lev) || ((margin === null || isNum(margin)) && margin !== prefs.order.margin)) {
+                if (isNum(v.lev)) prefs.order.lev = v.lev;
+                if (margin === null || isNum(margin)) prefs.order.margin = margin;
+                savePrefs('order');
             }
-            const v1 = read.initialValue.value, v2 = read.finalValue.value, leverage = read.leverage.value;
-            const both = isNum(v1) && isNum(v2), diff = v2 - v1, change = both && v1 > 0 ? diff / v1 * 100 : NaN;
-            if (isNum(v1) && v1 <= 0) calcNote('initialValue', 'Giá trị ban đầu phải lớn hơn 0.', true);
-            const leverageOk = isNum(leverage) && leverage >= 0 && leverage <= 200;
-            if (isNum(leverage) && !leverageOk) calcNote('leverage', 'Đòn bẩy từ 0 đến 200.', true);
-
-            put($id('difference'), both ? signed(diff, fmtCalc(diff, 8)) : NONE);
-            put($id('percentageChange'), isNum(change) ? `${signed(change, fmtCalc(change, 5))}%` : NONE);
-            const profit = isNum(change) && leverageOk ? change * leverage : NaN, out = $id('profitOrLoss');
-            put(out, !isNum(profit) ? NONE : profit === 0 ? 'Hòa vốn' : `${profit > 0 ? 'Lãi' : 'Lỗ'} ${fmtCalc(Math.abs(profit), 5)}%`);
-            setClass(out, !isNum(profit) || profit === 0 ? '' : profit > 0 ? 'up' : 'down');
+            const text = calcTexts(v, e);
+            put($id('profitOrLoss'), text.main);
+            setClass($id('profitOrLoss'), text.tone);
+            put($id('calcChange'), text.change);
+            $id('calcFundingRow').hidden = !e;
+            if (e) { put($id('calcFundingLabel'), `Funding kỳ tới của ${coinLabel(c)}`); put($id('calcFunding'), text.funding); }
         }
-        function toggleCalc(open, focus) {
-            $id('calc').hidden = !open;
-            $id('calcToggle').setAttribute('aria-expanded', String(open));
-            prefs.calc = open;
-            if (focus) { savePrefs(); (open ? $id('initialValue') : $id('calcToggle')).focus(); }
+        function fillTrade(side, entry, exit) {
+            prefs.order.side = side;
+            savePrefs('order');
+            calcFill('initialValue', plain(entry));
+            calcFill('finalValue', plain(exit));
+            calc.key = coin ? coin.key : '';
+            openTool('calc');
+        }
+
+        // --- Coin đã lưu ---
+        let saved = new Set(readSaved());
+        function paintStar(button, key, name) {
+            const on = saved.has(key);
+            if (button.getAttribute('aria-pressed') !== String(on)) button.setAttribute('aria-pressed', String(on));
+            const label = `Lưu ${name}`, title = on ? 'Bỏ lưu' : 'Lưu coin';
+            if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
+            if (button.title !== title) button.title = title;
+        }
+        function refreshSaved() {
+            saved = new Set(readSaved());
+            for (const c of market.contracts.values()) if (c.ui) updateRow(c);
+            if (coin) paintCoin();
+        }
+        function toggleSaved(key, name) {
+            const on = !saved.has(key), kept = setSaved(key, on);
+            if (on) view.savedKeys.add(key);        // bỏ lưu thì dòng vẫn ở lại, để lỡ tay còn bấm lại được
+            refreshSaved();
+            if (view.scope === 'saved') renderList(false);
+            say(`${on ? 'Đã lưu' : 'Đã bỏ lưu'} ${name}.${kept ? '' : ' Trình duyệt không cho lưu. Danh sách này sẽ mất khi đóng trang.'}`);
+        }
+        function setScope(scope) {
+            view.scope = scope;
+            if (scope === 'saved') {
+                view.savedKeys = new Set(saved);
+                clearTimeout(searchTimer);
+                view.query = $id('searchInput').value = '';
+                $id('searchClear').hidden = true;
+            }
+            $id('savedBtn').setAttribute('aria-pressed', String(scope === 'saved'));
+            $id('typeFilter').hidden = scope === 'saved';
+            renderList(true);
+        }
+        function renderSavedNote() {
+            const note = $id('savedNote');
+            note.hidden = view.scope !== 'saved' || !view.savedKeys.size;
+            if (note.hidden) return;
+            const gone = market.live && market.settled ? [...view.savedKeys].filter((key) => saved.has(key) && !key.startsWith('coin/') && !market.contracts.has(key)) : [];
+            note.replaceChildren('Bấm ngôi sao để bỏ coin. ', action('Xem tất cả cặp', () => setScope('all')), ...(gone.length ? [el('br'), `${gone.length} coin đã lưu không còn giao dịch trên Binance: ${gone.map(baseOf).join(', ')}. `, action('Bỏ khỏi danh sách', () => {
+                writeSaved(readSaved().filter((key) => !gone.includes(key)));
+                for (const key of gone) view.savedKeys.delete(key);
+                refreshSaved();
+                renderList(false);
+            })] : []));
+        }
+
+        // --- Thanh công cụ: mỗi lúc mở một bảng, luôn nói về coin đang xem ---
+        const TOOLS = ['ai', 'calc', 'settings'];
+        let tool = '', watcher = null;
+        const paintTool = () => { if (tool) ({ ai: paintAi, calc: paintCalc, settings: () => {} })[tool](); paintPanelTitle(); };
+        function paintPanelTitle() {
+            const c = activeCoin();
+            put($id('panelTitle'), tool === 'ai' ? `Phân tích AI${c ? `: ${coinLabel(c)}` : ''}` : tool === 'calc' ? 'Tính lãi/lỗ' : 'Cài đặt');
+        }
+        function openTool(name, focus = true) {
+            tool = document.body.dataset.tool = name;
+            $id('panel').hidden = false;
+            for (const t of TOOLS) { $id(`tool-${t}`).hidden = t !== name; $id(`${t}Btn`).setAttribute('aria-expanded', String(t === name)); }
+            ({ ai: paintAi, calc: paintCalc, settings: paintSettings })[name]();
+            paintPanelTitle();
+            $id('panelBody').scrollTop = 0;
+            // Nút Back của Android đóng bảng này trước, nếu trình duyệt hỗ trợ
+            if (!wide.matches && !watcher && 'CloseWatcher' in window) {
+                try { watcher = new CloseWatcher(); watcher.onclose = () => { watcher = null; closeTool(true); }; } catch { watcher = null; }
+            }
+            if (!focus) return;
+            const empty = name === 'calc' && matchMedia('(pointer: fine)').matches ? ['initialValue', 'finalValue'].map($id).find((i) => !i.value) || $id('initialValue') : null;
+            (empty || $id('panelTitle')).focus({ preventScroll: true });
+        }
+        function closeTool(focus) {
+            if (!tool) return;
+            const name = tool;
+            tool = '';
+            delete document.body.dataset.tool;
+            $id('panel').hidden = true;
+            $id(`${name}Btn`).setAttribute('aria-expanded', 'false');
+            keyMode.gemini = keyMode.openai = '';
+            if (watcher) { watcher.destroy(); watcher = null; }
+            if (focus) $id(`${name}Btn`).focus({ preventScroll: true });
+        }
+        // Dưới 1100px: rời coin về danh sách ngay trong lúc chạm, để iPhone cho mở bàn phím
+        function leaveCoin() {
+            if (wide.matches || document.body.dataset.view !== 'coin') return;
+            const back = history.state && history.state.coin;
+            if (!back) history.replaceState(null, '', location.pathname + location.search);
+            view.listY = 0;
+            showList();
+            if (back) history.back();
+        }
+        function goSearch() {
+            closeTool(false);
+            if (view.scope === 'saved') setScope('all');
+            leaveCoin();
+            $id('searchInput').focus();
+            $id('searchInput').select();
         }
 
         // --- Chuyển giữa danh sách và coin ---
@@ -1810,16 +2481,17 @@
         }
         function showList() {
             document.body.dataset.view = 'list';
+            if (!wide.matches) closeTool(false);
             syncChart();
             paintTitle();
             if (wide.matches) return;
             scrollTo(0, view.listY);
-            if (view.focusSearch) { view.focusSearch = false; $id('searchInput').focus(); return; }
             const link = openLink();
             (link || $id('listTitle')).focus({ preventScroll: true });
             if (!link) return;
             const box = link.getBoundingClientRect();
-            if (box.top < 124 || box.bottom > innerHeight) link.scrollIntoView({ block: 'center' });
+            const covered = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0;     // phần bị thanh công cụ che
+            if (box.top < 52 || box.bottom > innerHeight - covered) link.scrollIntoView({ block: 'center' });
         }
         function goBack() {
             if (history.state && history.state.coin) { history.back(); return; }
@@ -1832,11 +2504,15 @@
             view.page = Math.floor(to / PAGE_SIZE);
             renderPage();
             openTarget(itemTarget(to), { delay: 150 });
+            const link = wide.matches && openLink();
+            if (link) link.scrollIntoView({ block: 'nearest' });
             say($id('coinTitle').textContent);
         }
 
         listScroll.addEventListener('click', (e) => {
             if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+            const star = e.target.closest('.star');
+            if (star) { const symbol = star.closest('tr').dataset.symbol; toggleSaved(symbol, baseOf(symbol)); return; }
             const row = e.target.closest('tr[data-symbol]'), link = e.target.closest('.other') || (row && row.querySelector('.pair'));
             if (!link) return;
             if (!e.target.closest('a') && String(getSelection())) return;
@@ -1845,6 +2521,11 @@
         });
         listScroll.addEventListener('keydown', (e) => {
             if (!e.target.matches('.pair, .other') || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key.toLowerCase() === 's' && e.target.matches('.pair')) {
+                const { symbol } = linkTarget(e.target);
+                toggleSaved(symbol, baseOf(symbol));
+                return;
+            }
             const links = listLinks(), at = links.indexOf(e.target);
             const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: links.length - 1 }[e.key];
             if (to === undefined) return;
@@ -1865,17 +2546,9 @@
             const button = e.target.closest('[data-sort]');
             if (!button) return;
             const key = button.dataset.sort;
-            view.sort = { key, dir: view.sort.key === key ? -view.sort.dir : SORTS[key].first };
-            renderSort();
-            renderList(true);
+            setSort(key, view.sort.key === key ? -view.sort.dir : SORTS[key].first);
         });
-        $id('sortSelect').addEventListener('change', (e) => {
-            const [key, dir] = e.target.value.split(':');
-            view.sort = { key, dir: Number(dir) };
-            renderSort();
-            renderList(true);
-        });
-        $id('typeFilter').addEventListener('change', (e) => { prefs.type = e.target.value; savePrefs(); renderList(true); });
+        $id('typeFilter').addEventListener('change', (e) => { prefs.type = e.target.value; savePrefs('type'); renderList(true); });
         $id('reorderBtn').addEventListener('click', () => { renderList(true); });
         $id('pagePrev').addEventListener('click', () => showPage(view.page - 1));
         $id('pageNext').addEventListener('click', () => showPage(view.page + 1));
@@ -1889,7 +2562,8 @@
             const query = $id('searchInput').value.trim().toLowerCase();
             if (query === view.query) return;
             view.query = query;
-            renderList(true);
+            if (query && view.scope === 'saved') setScope('all');
+            else renderList(true);
             if (query && market.all.size) say($id('listStatusText').textContent);
         }
         $id('searchInput').addEventListener('input', (e) => {
@@ -1922,13 +2596,11 @@
         document.addEventListener('keydown', (e) => {
             if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
-                if (!wide.matches && document.body.dataset.view === 'coin') { view.focusSearch = true; goBack(); return; }
-                $id('searchInput').focus();
-                $id('searchInput').select();
+                goSearch();
                 return;
             }
             if (e.key !== 'Escape' || e.defaultPrevented) return;
-            if (e.target.closest('#calc')) { toggleCalc(false, true); return; }
+            if (tool && !e.target.matches('select')) { e.preventDefault(); closeTool(true); return; }
             if (!e.target.closest('#coin') || e.target.matches('input, select')) return;
             if (wide.matches) { const link = openLink() || listScroll.querySelector('a[tabindex="0"]'); if (link) link.focus(); } else goBack();
         });
@@ -1936,20 +2608,50 @@
         $id('backBtn').addEventListener('click', goBack);
         $id('prevCoin').addEventListener('click', () => stepCoin(-1));
         $id('nextCoin').addEventListener('click', () => stepCoin(1));
-        $id('tvInterval').addEventListener('change', (e) => { prefs.interval = e.target.value; savePrefs(); syncChart(); });
-        $id('calcToggle').addEventListener('click', () => toggleCalc($id('calc').hidden, true));
-        $id('calcClose').addEventListener('click', () => toggleCalc(false, true));
-        $id('calc').addEventListener('input', calculateDifference);
+        $id('tvInterval').addEventListener('change', (e) => { prefs.interval = e.target.value; savePrefs('interval'); syncChart(); });
+        $id('searchBtn').addEventListener('click', goSearch);
+        $id('savedBtn').addEventListener('click', () => {
+            // Danh sách đang bị bảng hoặc coin che thì lần bấm này là để quay lại xem, không phải để tắt
+            const away = wide.matches ? tool === 'ai' || tool === 'settings' : Boolean(tool) || document.body.dataset.view === 'coin';
+            closeTool(false);
+            leaveCoin();
+            setScope(!away && view.scope === 'saved' ? 'all' : 'saved');
+            $id('savedBtn').focus({ preventScroll: true });
+        });
+        for (const t of TOOLS) $id(`${t}Btn`).addEventListener('click', () => (tool === t ? closeTool(true) : openTool(t)));
+        $id('panelClose').addEventListener('click', () => closeTool(true));
+        new ResizeObserver(() => document.documentElement.style.setProperty('--panel-h', `${$id('panel').offsetHeight}px`)).observe($id('panel'));
+        $id('saveCoin').addEventListener('click', () => toggleSaved(coin.key, coinLabel(coin)));
+        window.addEventListener('storage', (e) => { if (e.key === SAVED_KEY) refreshSaved(); });
+
+        $id('aiProvider').addEventListener('change', (e) => setProvider(e.target.value));
+        // Hai nút này thay chỗ nhau: bấm đúp không được vừa hủy vừa gửi lại (tốn tiền)
+        const lastAi = { run: 0, stop: 0 };
+        $id('aiRun').addEventListener('click', () => {
+            const c = activeCoin();
+            if (!c || Date.now() - lastAi.stop < 400) return;
+            lastAi.run = Date.now();
+            runAi(c, prefs.ai);
+        });
+        $id('aiCancel').addEventListener('click', () => {
+            if (Date.now() - lastAi.run < 400) return;
+            lastAi.stop = Date.now();
+            const run = coin && ai.runs.get(answerId(coin.key, prefs.ai)); if (run && run.busy) run.control.abort();
+        });
+
+        $id('calcSide').addEventListener('change', (e) => { prefs.order.side = e.target.value; savePrefs('order'); updateCalc(); });
+        $id('tool-calc').addEventListener('input', (e) => { if (e.target.type === 'radio') return; if (e.target.id === 'initialValue') calc.waiting = false; updateCalc(); });
         $id('useCoinPrice').addEventListener('click', () => {
-            const now = priceOf(coin);
-            $id('initialValue').value = fmtPrice(now.price, now.dp).replace(/,/g, '').replace('.', ',');
-            calculateDifference();
+            const c = activeCoin(), now = priceOf(c);
+            calcFill('initialValue', fmtPrice(now.price, now.dp).replace(/,/g, ''));
+            calc.key = c.key;
+            updateCalc();
         });
 
         window.addEventListener('popstate', () => {
             const route = parseRoute(location.hash);
             if (route) openTarget(route, { mode: 'none', focus: !wide.matches });
-            else if (!wide.matches) showList();
+            else if (!wide.matches && document.body.dataset.view !== 'list') showList();
         });
         wide.addEventListener('change', () => {
             if (wide.matches) {
@@ -1960,6 +2662,7 @@
             syncChart();
             paintTitle();
             markOpenCoin();
+            paintTool();
         });
 
         // Một bộ đếm duy nhất cho đếm ngược và mọi lần tải lại
@@ -1987,10 +2690,11 @@
             $id('typeFilter').value = prefs.type;
             $id('tvInterval').value = prefs.interval;
             renderSort();
-            toggleCalc(prefs.calc === null ? wide.matches && innerHeight >= 820 : prefs.calc, false);
+            $id('leverage').value = plain(prefs.order.lev);
+            $id('margin').value = prefs.order.margin === null ? '' : plain(prefs.order.margin);
             tableBody.replaceChildren(...Array.from({ length: 12 }, () => el('tr', {},
-                el('td', { className: 'c-pair' }, skeleton(56)), el('td', { className: 'c-price' }, skeleton(56)), el('td', { className: 'c-rate' }, skeleton(56)),
-                el('td', { className: 'c-rate8' }, skeleton(52)), el('td', { className: 'c-next' }, skeleton(72)), el('td', { className: 'c-chg' }, skeleton(48)), el('td', { className: 'c-go' }))));
+                el('td', { className: 'c-star' }), el('td', { className: 'c-pair' }, skeleton(56)), el('td', { className: 'c-price' }, skeleton(56)), el('td', { className: 'c-rate8' }, skeleton(56)),
+                el('td', { className: 'c-rate' }, skeleton(52)), el('td', { className: 'c-next' }, skeleton(72)), el('td', { className: 'c-chg' }, skeleton(48)))));
 
             if (readCachedCoins()) catalogue.settle();
             catalogueStatus();
